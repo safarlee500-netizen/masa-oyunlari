@@ -523,7 +523,7 @@ function boot() {
   $('#modal').onclick = e => { if (e.target.id === 'modal' && !$('#modalBox #again') && !$('#modalBox #nmOk')) closeModal(); };
   const code = (new URLSearchParams(location.search).get('otaq') || '').toUpperCase();
   if (Net.validCode(code)) joinOnline(code);
-  else show('menu');
+  else show(location.hash === '#nerd' ? 'mode' : 'menu');
 }
 boot();
 

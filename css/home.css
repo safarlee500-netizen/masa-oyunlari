@@ -1,0 +1,110 @@
+:root{--gold:#e2b85c;--gold2:#a67c2e;--cream:#f6ecd6;--ink:#2a1b0e;--walnut:#4a2e17;--walnut2:#2b190b;--felt:#1d6544;--felt2:#0e3a26;--pearl:#f3ead7;--ok:#4cd57f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#140d07;color:var(--cream);font-family:"Segoe UI",Roboto,"Trebuchet MS",sans-serif}
+body{min-height:100dvh;background:
+  radial-gradient(ellipse at 50% -10%,rgba(226,184,92,.16),transparent 55%),
+  linear-gradient(180deg,#1b120a 0%,#120b05 100%)}
+.wrap{max-width:480px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.ser{font-family:Georgia,"Times New Roman",serif}
+
+/* başlıq: profil */
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.ava{position:relative;width:52px;height:52px;flex:none;border-radius:50%;background:url(../assets/nerd_daslar.webp) no-repeat 19.48% 50%/452.7% 254.7%;
+  display:flex;align-items:center;justify-content:center;font:700 20px Georgia,serif;color:#6b4a1c;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.ava .lv{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--ink);font:700 12px/22px sans-serif;text-align:center;border:2px solid #140d07}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{display:block;font-size:12px;color:var(--gold);opacity:.95}
+.xp{height:5px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
+.xp i{display:block;height:100%;width:64%;background:linear-gradient(90deg,#c99a3e,#f1d184);border-radius:5px}
+.pill{display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(226,184,92,.35);font-weight:700;font-size:15px;white-space:nowrap}
+.pill .plus{color:var(--gold);margin-left:2px}
+.heart{width:16px;height:16px;fill:#e5506b}
+
+/* böyük kart */
+.hero{position:relative;border-radius:26px;overflow:hidden;border:2px solid var(--gold2);
+  background:linear-gradient(180deg,rgba(14,58,38,.55) 0%,rgba(14,58,38,.88) 55%,rgba(10,40,26,.97) 100%),url(../assets/menyu_fon.jpg) center 62%/cover;
+  box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.hero .in{padding:16px 16px 12px}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:20px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(76,213,127,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(76,213,127,0)}100%{box-shadow:0 0 0 0 rgba(76,213,127,0)}}
+.hero h2{margin:12px 0 2px;font:700 15px sans-serif;opacity:.9}
+.hero .big{font:700 40px/1 Georgia,serif;color:var(--gold);text-shadow:0 2px 0 #000}
+.hero .big small{font:600 15px sans-serif;color:var(--cream);opacity:.85;margin-left:6px;text-shadow:none}
+.play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:15px 12px;border-radius:40px;
+  background:linear-gradient(180deg,#f3cf78,#c8942f);color:var(--ink);font-weight:800;font-size:18px;box-shadow:0 4px 0 #7a5418,0 8px 18px rgba(0,0,0,.4);text-decoration:none}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 #7a5418}
+.play svg{width:18px;height:18px;fill:var(--ink)}
+.play span{font-weight:600;opacity:.8}
+
+/* həftə */
+.week{display:grid;grid-template-columns:1.25fr repeat(7,1fr);align-items:center;border-top:1px solid rgba(226,184,92,.25);background:rgba(0,0,0,.28);padding:8px 8px 10px}
+.streak{font:800 22px sans-serif;display:flex;align-items:center;gap:3px;padding-left:4px}
+.streak em{font-style:normal;font-size:18px}
+.day{text-align:center;font-size:11px;font-weight:700;opacity:.85;border-left:1px solid rgba(226,184,92,.15)}
+.day i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:4px auto 0;border-radius:50%;background:rgba(255,255,255,.12);font-style:normal;font-size:12px}
+.day.done i{background:var(--pearl);color:var(--felt2)}
+.day.today i{background:var(--gold);color:var(--ink);box-shadow:0 0 0 3px rgba(226,184,92,.35)}
+.bonus{display:flex;justify-content:space-between;align-items:center;padding:0 16px 12px;font-size:13px;background:rgba(0,0,0,.28)}
+.bonus b{color:var(--gold)}
+
+/* kubok kartı */
+.cup{display:flex;align-items:center;gap:14px;margin:14px 0;padding:16px 18px;border-radius:22px;
+  background:linear-gradient(135deg,#3b2312 0%,#26150a 100%);border:1px solid rgba(226,184,92,.35);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.cup .t{flex:1}
+.cup h3{margin:0;font:700 21px/1.15 Georgia,serif;color:var(--pearl)}
+.cup p{margin:5px 0 0;font-size:13px;opacity:.8}
+.cup .tm{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;background:#b73a3a;color:#fff;border-radius:10px;padding:2px 8px}
+.ring{--p:66;width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.1) 0)}
+.ring div{width:64px;height:64px;border-radius:50%;background:#2a170b;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font:800 22px/1 sans-serif}.ring small{font-size:11px;opacity:.75}
+
+/* onlayn */
+.online{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;opacity:.9;margin:4px 0 12px}
+
+/* oyunlar */
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 10px}
+.sec h3{margin:0;font:700 20px Georgia,serif;color:var(--pearl)}
+.sec small{font-size:12px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 10px;border-radius:20px;text-decoration:none;color:var(--cream);
+  background:linear-gradient(180deg,#24563e 0%,#153c2a 100%);border:1px solid rgba(226,184,92,.28);box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+.tile:active{transform:translateY(2px)}
+.tile.wide{grid-column:span 2;flex-direction:row;text-align:left;gap:12px;padding:12px 14px}
+.ic{width:60px;height:60px;border-radius:16px;background-repeat:no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.tile.wide .ic{width:74px;height:74px;flex:none}
+.tile b{font:700 15px/1.15 Georgia,serif;margin-top:7px}
+.tile.wide b{font-size:20px;margin:0}
+.tile .pl{display:flex;align-items:center;gap:5px;font-size:11px;opacity:.85;margin-top:4px}
+.tile .pl i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.tile:not(.wide){padding-top:24px}
+.tile .soon{position:absolute;z-index:2;top:6px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--gold);background:rgba(0,0,0,.45);border:1px solid var(--gold2);border-radius:9px;padding:1px 6px}
+.tile.inv .ic{display:grid;place-items:center;background:rgba(0,0,0,.25);border:1px dashed var(--gold2)}
+.tile.inv svg{width:30px;height:30px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round}
+.tile .go{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;background:var(--gold);color:var(--ink);border-radius:12px;padding:4px 12px}
+/* şəkil kəsikləri (təsdiqlənmiş şəkillər) */
+.i-nerd{background-image:url(../assets/nerd_taxta.jpg);background-size:cover;background-position:center;border-radius:12px}
+.i-tavla{background-image:url(../assets/tavla_taxta.jpg);background-size:cover;background-position:center;border-radius:12px}
+.i-d101{background-image:url(../assets/domino_bos_das.webp);background-size:128.6%;background-position:49.9% 49.8%}
+.i-dtel{background-image:url(../assets/domino_uzler.webp);background-size:805% 452.8%;background-position:79.45% 49.96%}
+.i-durak{background-image:url(../assets/kart_kral.webp);background-size:86.4% 115.2%;background-position:50.2% 49.8%}
+.i-okey{background-image:url(../assets/okey_bos_das.webp);background-size:130.7%;background-position:50% 50%}
+.i-okey101{background-image:url(../assets/okey_saxta_das.webp);background-size:121.6%;background-position:50% 50%}
+
+/* aşağı menyu */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 10px max(8px,env(safe-area-inset-bottom))}
+.nav .bar{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 6px 6px;border-radius:24px;
+  background:linear-gradient(180deg,#3a2312,#22130a);border:1px solid rgba(226,184,92,.4);box-shadow:0 -6px 24px rgba(0,0,0,.6)}
+.nav button,.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--cream);opacity:.85;text-decoration:none}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .mid{opacity:1;color:var(--gold);font-weight:800;margin-top:-30px}
+.nav .mid span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f3cf78,#c8942f);
+  border:4px solid #22130a;box-shadow:0 0 0 2px var(--gold2),0 6px 16px rgba(0,0,0,.6)}
+.nav .mid svg{width:26px;height:26px;fill:var(--ink);stroke:var(--ink)}
+.nav .badge{position:relative}
+.nav .badge::after{content:"2";position:absolute;top:-6px;right:-10px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:var(--ink);font:800 10px/16px sans-serif;text-align:center}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(30px);opacity:0;background:#000d;border:1px solid var(--gold2);border-radius:12px;padding:9px 16px;font-size:14px;transition:.25s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140d07">
+<title>Masa oyunları – Ana ekran</title>
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Profil -->
+  <div class="top">
+    <div class="ava" id="ava">S<span class="lv">4</span></div>
+    <div class="who">
+      <b id="pname">Oyunçu</b>
+      <small>Səviyyə 4</small>
+      <div class="xp"><i></i></div>
+    </div>
+    <div class="pill"><svg class="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.5 1.1 4.3 2.5.8-1.4 2.3-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>3/3</div>
+    <div class="pill">☕ 650<span class="plus">+</span></div>
+  </div>
+
+  <!-- Böyük kart -->
+  <section class="hero">
+    <div class="in">
+      <span class="live"><i class="dot"></i>4 652 oyunçu onlayn</span>
+      <h2>Son oynadığın oyun</h2>
+      <div class="big">Nərd<small>uzun nərd</small></div>
+      <a class="play" href="index.html#nerd"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>OYNA <span>· Rəqib tap</span></a>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="bonus"><span>Hər gün oyna, çay qazan</span><b>Bu gün +50 ☕</b></div>
+  </section>
+
+  <!-- Kubok -->
+  <section class="cup">
+    <div class="t">
+      <h3>Həftəlik kubok</h3>
+      <p>3 qələbə qazan · kubok və 300 ☕</p>
+      <span class="tm">Bitməsinə 2 g 14 s</span>
+    </div>
+    <div class="ring" style="--p:66"><div><b>2</b><small>/3</small></div></div>
+  </section>
+
+  <div class="online"><i class="dot"></i>2 115 oyun gedir · masalar dolur</div>
+
+  <!-- Oyunlar -->
+  <div class="sec"><h3>Oyunlar</h3><small>7 oyun</small></div>
+  <div class="grid">
+    <a class="tile wide" href="index.html#nerd">
+      <div class="ic i-nerd"></div>
+      <div><b>Nərd</b><div class="pl"><i></i>1 284 nəfər oynayır</div><span class="go">Oyna</span></div>
+    </a>
+    <button class="tile" data-soon="Tavla"><i class="soon">Tezliklə</i><div class="ic i-tavla"></div><b>Tavla</b><div class="pl"><i></i>842 nəfər</div></button>
+    <button class="tile" data-soon="Domino 101"><i class="soon">Tezliklə</i><div class="ic i-d101"></div><b>Domino 101</b><div class="pl"><i></i>1 016 nəfər</div></button>
+    <button class="tile" data-soon="Domino Telefon"><i class="soon">Tezliklə</i><div class="ic i-dtel"></div><b>Telefon</b><div class="pl"><i></i>938 nəfər</div></button>
+    <button class="tile" data-soon="Durak"><i class="soon">Tezliklə</i><div class="ic i-durak"></div><b>Durak</b><div class="pl"><i></i>611 nəfər</div></button>
+    <button class="tile" data-soon="Okey"><i class="soon">Tezliklə</i><div class="ic i-okey"></div><b>Okey</b><div class="pl"><i></i>574 nəfər</div></button>
+    <button class="tile" data-soon="101 Okey"><i class="soon">Tezliklə</i><div class="ic i-okey101"></div><b>101 Okey</b><div class="pl"><i></i>387 nəfər</div></button>
+    <a class="tile inv" href="index.html#nerd"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.2-6 6.5-6s6 2.4 6.5 6M19 8v6M16 11h6"/></svg></div><b>Dostla oyna</b><div class="pl">link göndər</div></a>
+  </div>
+</div>
+
+<!-- Aşağı menyu -->
+<nav class="nav"><div class="bar">
+  <button data-soon="Mağaza"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mağaza</button>
+  <button data-soon="Liderlər"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Liderlər</button>
+  <a class="mid" href="index.html#nerd"><span><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>OYNA</a>
+  <button data-soon="Klub"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Klub</button>
+  <button data-soon="Dostlar"><span class="badge"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.2-6 6.5-6s6 2.4 6.5 6"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2 .9 3.3 2.9 3.5 5.6"/></svg></span>Dostlar</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// Görünüş nümunəsidir: rəqəmlər nümunədir, düymələrin çoxu hələ işləmir.
+const name = localStorage.getItem('mo_name') || 'Oyunçu';
+document.getElementById('pname').textContent = name;
+document.getElementById('ava').firstChild.textContent = name.trim().charAt(0).toUpperCase() || 'O';
+const days = ['B.e', 'Ç.a', 'Ç', 'C.a', 'C', 'Ş', 'B'];
+const today = (new Date().getDay() + 6) % 7; // 0 = bazar ertəsi
+let streak = 0;
+const cells = days.map((d, i) => {
+  const cls = i < today ? 'done' : i === today ? 'today' : '';
+  if (i <= today) streak++;
+  const mark = i < today ? '✓' : i === today ? '+50' : '';
+  return `<div class="day ${cls}">${d}<i>${mark}</i></div>`;
+}).join('');
+document.getElementById('week').innerHTML = `<div class="streak">🔥<span>${streak}</span></div>` + cells;
+let t;
+document.querySelectorAll('[data-soon]').forEach(b => b.onclick = () => {
+  const e = document.getElementById('toast'); e.textContent = b.dataset.soon + ' tezliklə gəlir';
+  e.classList.add('show'); clearTimeout(t); t = setTimeout(() => e.classList.remove('show'), 2200);
+});
+</script>
+</body>
+</html>
