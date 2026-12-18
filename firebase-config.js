@@ -1,21 +1,11 @@
-// ============================================================
-//  FIREBASE MƏLUMATLARI – bunu SƏN doldurursan
-// ============================================================
-//  Firebase konsolu → "masa-oyunlari" layihəsi → ⚙ Project settings
-//  → aşağıda "Your apps" → veb tətbiqin → "SDK setup and configuration"
-//  → "Config" seç. Orada görünən dəyərləri dırnaqların arasına köçür.
-//
-//  Bu faylda boş "" qalan sahələr doldurulmalıdır.
-//  databaseURL: Realtime Database səhifəsinin yuxarısındakı ünvandır
-//  (https://...europe-west1.firebasedatabase.app kimi).
-// ============================================================
-
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 export const firebaseConfig = {
-  apiKey: "",            // ← BURAYA YAZ
-  authDomain: "",        // ← BURAYA YAZ
-  databaseURL: "",       // ← BURAYA YAZ (çox vacibdir)
-  projectId: "",         // ← BURAYA YAZ
-  storageBucket: "",     // ← BURAYA YAZ
-  messagingSenderId: "", // ← BURAYA YAZ
-  appId: ""              // ← BURAYA YAZ
+  apiKey: "AIzaSyBOtw7DttWTn01t8gS66S18kTp4T5rXmIU",
+  authDomain: "masa-oyunlari-59794.firebaseapp.com",
+  databaseURL: "https://masa-oyunlari-59794-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "masa-oyunlari-59794",
+  storageBucket: "masa-oyunlari-59794.firebasestorage.app",
+  messagingSenderId: "236880109963",
+  appId: "1:236880109963:web:aeb3c7d61916e025270f8e",
+  measurementId: "G-EMDDEQLVG5"
 };
