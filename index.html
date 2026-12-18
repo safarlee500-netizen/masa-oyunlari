@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b130c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Masa oyunları</title>
+<meta property="og:title" content="Masa oyunları – Nərd">
+<meta property="og:description" content="Gəl birlikdə nərd oynayaq!">
+<link rel="preload" href="assets/nerd_taxta.jpg" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ANA MENYU -->
+<section id="menu" class="screen menu-bg active">
+  <header class="brand">
+    <h1>Masa oyunları</h1>
+    <p>Çayxana masası, dostlarla oyun</p>
+  </header>
+  <div class="games" id="games"></div>
+  <button class="name-btn" id="nameBtn"></button>
+</section>
+
+<!-- NƏRD: REJİM SEÇİMİ -->
+<section id="mode" class="screen menu-bg">
+  <div class="panel">
+    <h2>Nərd</h2>
+    <p class="sub">Azərbaycan nərdi (uzun)</p>
+    <button class="btn gold" id="btnCpu">Kompüterə qarşı</button>
+    <button class="btn green" id="btnOnline">Dostla onlayn oyna</button>
+    <button class="btn plain" id="btnRules">Qaydalar</button>
+    <button class="btn plain" data-back="menu">← Geri</button>
+  </div>
+</section>
+
+<!-- ONLAYN OTAQ: GÖZLƏMƏ -->
+<section id="room" class="screen menu-bg">
+  <div class="panel">
+    <h2>Onlayn otaq</h2>
+    <div class="code" id="roomCode">······</div>
+    <p class="sub" id="roomInfo">Dostun bu linki açsın:</p>
+    <div class="link" id="roomLink"></div>
+    <div id="shareBox">
+      <button class="btn green" id="btnWa">WhatsApp-da göndər</button>
+      <button class="btn plain" id="btnShare">Başqa yolla paylaş</button>
+      <button class="btn plain" id="btnCopy">Linki kopyala</button>
+    </div>
+    <p class="wait" id="roomStatus"><span class="spin"></span> Dostun qoşulması gözlənilir…</p>
+    <button class="btn plain" id="btnRoomBack">← Ləğv et</button>
+  </div>
+</section>
+
+<!-- OYUN -->
+<section id="game" class="screen felt">
+  <div class="topbar">
+    <button class="icon" id="btnExit" aria-label="Çıx">←</button>
+    <div class="title">Nərd <small id="gameSub"></small></div>
+    <div class="score" id="score">0 : 0</div>
+  </div>
+  <div class="player opp" id="pOpp"><i class="chip"></i><b class="nm"></b><span class="dot"></span><span class="offc"></span></div>
+  <div class="boardwrap"><div class="board" id="board"><img src="assets/nerd_taxta.jpg" alt="" draggable="false"></div></div>
+  <div class="dicebar"><div class="dice" id="dice"></div></div>
+  <div class="player me" id="pMe"><i class="chip"></i><b class="nm"></b><span class="dot"></span><span class="offc"></span></div>
+  <div class="msg" id="msg"></div>
+  <div class="actions">
+    <button class="btn plain small" id="btnUndo">↶ Geri al</button>
+    <button class="btn gold" id="btnRoll">🎲 Zər at</button>
+    <button class="btn green" id="btnOff">Evə çıxar</button>
+  </div>
+</section>
+
+<!-- PƏNCƏRƏ -->
+<div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
+<div id="toast" class="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

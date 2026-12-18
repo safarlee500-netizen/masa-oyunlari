@@ -1,0 +1,49 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+        "g": {
+          ".write": "$room.matches(/^[A-HJ-NP-Z2-9]{6}$/) && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "t": {
+          ".write": "$room.matches(/^[A-HJ-NP-Z2-9]{6}$/) && !data.exists()",
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "p": {
+          "$i": {
+            ".write": "($i === '0' || $i === '1') && newData.exists() && (data.parent().parent().child('g').exists() || newData.parent().parent().child('g').exists()) && (!data.exists() || data.child('u').val() === newData.child('u').val())",
+            ".validate": "newData.hasChildren(['n', 'u', 'on'])",
+            "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+            "u": { ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 32" },
+            "on": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "s": {
+          ".write": "newData.exists() && data.parent().child('p/0').exists() && data.parent().child('p/1').exists()",
+          ".validate": "newData.hasChildren(['b', 'off', 'turn', 'phase', 'seq', 'sc'])",
+          "b": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "off": { ".validate": "newData.isString() && newData.val().length <= 8" },
+          "turn": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "phase": { ".validate": "newData.val() === 'roll' || newData.val() === 'move' || newData.val() === 'over'" },
+          "dice": { ".validate": "newData.isString() && newData.val().length <= 8" },
+          "left": { ".validate": "newData.isString() && newData.val().length <= 8" },
+          "head": { ".validate": "newData.isNumber()" },
+          "hl": { ".validate": "newData.isNumber()" },
+          "nt": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "winner": { ".validate": "newData.isNumber()" },
+          "mars": { ".validate": "newData.isBoolean()" },
+          "seq": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() > data.val())" },
+          "last": { ".validate": "newData.isString() && newData.val().length <= 24" },
+          "sc": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
