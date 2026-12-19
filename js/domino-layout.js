@@ -5,49 +5,55 @@ const OPP = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
 
 // extra: {L, R} – hər uca qoyulacaq ehtimal olunan daş (dbl: qoşadırmı). Yerləşmə yeri «ghost» kimi qaytarılır.
 export function layoutChain(chain, start, X, extra = { L: { dbl: false }, R: { dbl: false } }) {
+  // Qaydalar: düz sırada adi daş üfüqi, qoşa həmişə eninə (şaquli).
+  // Kənara çatanda zəncir şaquli sütunla dönür (ən azı 4 vahid), sütunda adi daş şaquli, qoşa yenə eninə (üfüqi).
+  // Sıralar arası məsafə ən azı 3 vahiddir, ona görə qonşu sıralar bir-birinə dəymir.
   const out = new Array(chain.length);
   const ghosts = {};
   if (!chain.length) {
     const d = extra.R && extra.R.dbl;
-    ghosts.R = d ? { x: -0.5, y: -1, w: 1, h: 2 } : { x: -1, y: -0.5, w: 2, h: 1 };
+    ghosts.R = d ? { x: -0.5, y: -1, w: 1, h: 2, cross: true } : { x: -1, y: -0.5, w: 2, h: 1 };
     ghosts.L = ghosts.R;
     return { tiles: out, ghosts, bbox: bboxOf([ghosts.R]) };
   }
   const s = chain[start], sd = s[0] === s[1];
   out[start] = sd ? { x: -0.5, y: -1, w: 1, h: 2, first: 'top', cross: true } : { x: -1, y: -0.5, w: 2, h: 1, first: 'left' };
   const arm = (side) => {
-    // side 'R': sağa, sonra aşağı; 'L': sola, sonra yuxarı
     const down = side === 'R' ? 1 : -1;
     let dir = side === 'R' ? 1 : -1;
     let x = side === 'R' ? (sd ? 0.5 : 1) : (sd ? -0.5 : -1);
-    let y = 0, prevCorner = false;
+    let y = 0, mode = 'h', cx = 0, cur = 0, len = 0;
     const idxs = [];
     if (side === 'R') for (let i = start + 1; i < chain.length; i++) idxs.push(i);
     else for (let i = start - 1; i >= 0; i--) idxs.push(i);
     const place = (dbl) => {
-      const cross = dbl && !prevCorner;
-      const along = cross ? 1 : 2;
-      const far = x + dir * along;
-      if (Math.abs(far) > X) {
-        // döngə: daş şaquli qoyulur
-        const r = { x: dir > 0 ? x : x - 1, y: down > 0 ? y - 0.5 : y - 1.5, w: 1, h: 2 };
-        r.inner = down > 0 ? 'top' : 'bottom';
-        x = dir > 0 ? x + 1 : x - 1;
-        y += 2 * down; dir = -dir; prevCorner = true;
-        return r;
+      if (mode === 'h') {
+        const along = dbl ? 1 : 2, far = x + dir * along;
+        // qoşa heç vaxt dönmə yaratmır: eninə sırada qalır
+        if (dbl || Math.abs(far) <= X) {
+          const r = dbl ? { x: Math.min(x, far), y: y - 1, w: 1, h: 2, cross: true } : { x: Math.min(x, far), y: y - 0.5, w: 2, h: 1 };
+          r.inner = dir > 0 ? 'left' : 'right';
+          x = far;
+          return r;
+        }
+        // dönmə: sütuna keç
+        mode = 'v'; cx = x + dir * 0.5; cur = down > 0 ? y - 0.5 : y + 0.5; len = 0;
       }
-      const r = cross
-        ? { x: Math.min(x, far), y: y - 1, w: 1, h: 2, cross: true }
-        : { x: Math.min(x, far), y: y - 0.5, w: 2, h: 1 };
-      r.inner = dir > 0 ? 'left' : 'right';
-      x = far; prevCorner = false;
+      // sütun
+      let r;
+      if (dbl) { r = { x: cx - 1, y: down > 0 ? cur : cur - 1, w: 2, h: 1, cross: true, hd: true }; cur += down; len += 1; }
+      else { r = { x: cx - 0.5, y: down > 0 ? cur : cur - 2, w: 1, h: 2 }; cur += 2 * down; len += 2; }
+      r.inner = down > 0 ? 'top' : 'bottom';
+      if (len >= 4) {
+        // sütun bitdi: yeni sıra əks istiqamətdə, son daşın yanından başlayır
+        y = cur - 0.5 * down; dir = -dir; mode = 'h';
+        x = dir > 0 ? r.x + r.w : r.x;
+      }
       return r;
     };
     for (const i of idxs) {
       const t = chain[i], r = place(t[0] === t[1]);
-      // sağ qolda zəncirin sol rəqəmi daxili tərəfdədir, sol qolda isə xarici tərəfdə
-      r.first = side === 'R' ? r.inner : OPP[r.inner];
-      if (r.cross) r.first = 'top';
+      r.first = r.hd ? 'left' : r.cross ? 'top' : (side === 'R' ? r.inner : OPP[r.inner]);
       out[i] = r;
     }
     const e = extra[side];
@@ -83,16 +89,15 @@ export function overlaps(rs) {
   return null;
 }
 
-// Dominoxana kimi: daşlar sabit ölçüdə, zəncir ekranın ortasında düz gedir və yalnız kənarda dönür.
-// Sığmayanda daşlar kiçilir.
-export function fitLine(chain, start, W, H, maxU = 28, minU = 12) {
-  let last = null;
+// Dominoxana kimi: daş ölçüsü sabitdir, zəncir ekranın eni boyu düz gedir, yalnız kənarda dönür.
+// Yer çatmayanda daş ölçüsü kiçilir (bütün daşlar birlikdə, yavaşca).
+export function fitLine(chain, start, W, H, maxU = 24, minU = 10) {
   for (let u = maxU; u >= minU; u -= 1) {
-    const X = Math.max(3, Math.floor(W / (2 * u) - 1));
+    const X = Math.max(3, Math.floor(W / (2 * u)) - 2);
     const L = layoutChain(chain, start, X);
-    last = { X, u, L };
-    if (L.bbox.w * u <= W + 0.5 && L.bbox.h * u <= H + 0.5) return last;
+    const halfW = Math.max(-L.bbox.x0, L.bbox.x1);
+    if (2 * halfW * u <= W + 0.5 && L.bbox.h * u <= H + 0.5) return { X, u, L };
   }
-  // ən kiçik ölçüdə də sığmırsa, köhnə üsulla sığdır
-  return fit(chain, start, W, H, minU);
+  const u = minU, X = Math.max(3, Math.floor(W / (2 * u)) - 2);
+  return { X, u, L: layoutChain(chain, start, X) };
 }

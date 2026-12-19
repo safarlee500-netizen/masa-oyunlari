@@ -67,7 +67,7 @@
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transform-origin:50% 50%}
 .dt .hf{position:absolute;left:7%;right:7%;height:43%}
 .dt .hf.t{top:4%}.dt .hf.b{bottom:4%}
-.dt .hf b{position:absolute;width:38%;aspect-ratio:1;margin:-19% 0 0 -19%;background:url(../assets/domino_xal.png) center/100% 100% no-repeat}
+.dt .hf b{position:absolute;width:21%;aspect-ratio:1;margin:-10.5% 0 0 -10.5%;background:url(../assets/domino_xal.png) center/100% 100% no-repeat}
 .dt.back{filter:brightness(.42) sepia(.7) saturate(1.3) drop-shadow(0 2px 2px rgba(0,0,0,.55))}
 .dt.back::after{content:"";position:absolute;inset:9% 14%;border-radius:4px;
   background:repeating-linear-gradient(135deg,rgba(255,220,150,.18) 0 1px,transparent 1px 4px);border:1px solid rgba(255,220,150,.25)}
@@ -163,3 +163,6 @@
 .dbody .toast{top:46%;bottom:auto;transform:translateX(-50%) scale(.92);opacity:0;transition:transform .2s,opacity .2s;pointer-events:none}
 .dbody .toast.show{transform:translateX(-50%) scale(1);opacity:1}
 @media (prefers-reduced-motion:reduce){.flylayer .dt,.fx .dt{transition:none}.chain .dt.ghost::before{animation:none}}
+
+/* zəncirdəki daşlar ölçü dəyişəndə yavaşca sürüşür, yerindən atlanmır */
+.chain .dt.ct{transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease}

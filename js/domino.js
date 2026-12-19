@@ -169,10 +169,12 @@ function chainIndexOfLast(g) {
 function renderChain(hideIdx = -1) {
   const g = C.g, box = $('#chain');
   const W = box.clientWidth, H = box.clientHeight;
-  box.innerHTML = '<div class="watermark">ÇAYXANA</div>';
-  if (!W || !H || C.dealing) return;
-  if (!g.chain.length) {
-    if (g.phase === 'move') {
+  box.querySelectorAll('.ghost,.ghostHit,.hintlbl').forEach(e => e.remove());
+  if (!box.querySelector('.watermark')) box.insertAdjacentHTML('afterbegin', '<div class="watermark">ÇAYXANA</div>');
+  const old = new Map([...box.querySelectorAll('.dt.ct')].map(e => [e.dataset.k, e]));
+  if (!W || !H || C.dealing || !g.chain.length) {
+    old.forEach(e => e.remove());
+    if (W && H && !C.dealing && !g.chain.length && g.phase === 'move') {
       const r = g.rn === 1 ? E.requiredDouble(g.hands) : null;
       const h = document.createElement('div'); h.className = 'hintlbl';
       h.textContent = r ? `${E.TILES[r.id][0]} qoşa ilə başlanır` : `${names(g.turn)} istədiyi daşla başlayır`;
@@ -180,21 +182,25 @@ function renderChain(hideIdx = -1) {
     }
     return;
   }
-  const F = fitLine(g.chain, g.start, W, H, Math.min(28, Math.floor(W / 13)), 12);
+  const F = fitLine(g.chain, g.start, W, H, Math.max(14, Math.min(24, Math.floor(W / 16))), 9);
   const u = F.u, bb = F.L.bbox;
-  const symW = 2 * Math.max(-bb.x0, bb.x1) * u;
-  const ox = symW <= W ? W / 2 : (W - bb.w * u) / 2 - bb.x0 * u;
+  const ox = W / 2;
   const oy = (H - bb.h * u) / 2 - bb.y0 * u;
   C.view = { X: F.X, u, ox, oy };
   const last = chainIndexOfLast(g);
-  const frag = document.createDocumentFragment();
+  // hər daş öz elementini saxlayır: yeni daş gələndə köhnələr yerindən atlanmır, ölçü dəyişəndə yavaşca sürüşür
   F.L.tiles.forEach((r, i) => {
-    const [top, bot, rot] = orient(g.chain[i], r.first);
-    const e = tileEl(top, bot, (i === last ? 'last' : '') + (i === hideIdx ? ' hid' : ''));
+    const t = g.chain[i], k = String(E.idOf(t[0], t[1]));
+    const [top, bot, rot] = orient(t, r.first);
+    let e = old.get(k);
+    if (e) old.delete(k); else { e = document.createElement('span'); e.dataset.k = k; box.appendChild(e); }
+    const o = top + '' + bot;
+    if (e.dataset.o !== o) { e.innerHTML = tileInner(top, bot); e.dataset.o = o; }
+    e.className = 'dt ct' + (i === last ? ' last' : '') + (i === hideIdx ? ' hid' : '');
     e.dataset.i = i;
     place(e, r, rot);
-    frag.appendChild(e);
   });
+  old.forEach(e => e.remove());
   if (C.sel != null) {
     const opts = optionsFor(C.sel);
     const t = E.TILES[C.sel], dbl = t[0] === t[1];
@@ -203,21 +209,20 @@ function renderChain(hideIdx = -1) {
     for (const m of opts) {
       const r = G[m.end];
       const ot = m.end === 'R' ? (t[0] === ER ? [t[0], t[1]] : [t[1], t[0]]) : (t[1] === EL ? [t[0], t[1]] : [t[1], t[0]]);
-      const first = r.cross ? 'top' : (m.end === 'R' ? r.inner : OPP_OF[r.inner]);
+      const first = dbl ? (r.w > r.h ? 'left' : 'top') : (m.end === 'R' ? r.inner : OPP_OF[r.inner]);
       const [top, bot, rot] = orient(ot, first);
       const e = tileEl(top, bot, 'ghost');
       place(e, r, rot);
-      frag.appendChild(e);
+      box.appendChild(e);
       const hit = document.createElement('div');
       hit.className = 'ghostHit';
-      const pad = u * 0.7;
+      const pad = Math.max(u * 0.8, 14);
       Object.assign(hit.style, { left: (ox + r.x * u - pad) + 'px', top: (oy + r.y * u - pad) + 'px', width: (r.w * u + 2 * pad) + 'px', height: (r.h * u + 2 * pad) + 'px' });
       hit.dataset.end = m.end;
       hit.onclick = ev => { ev.stopPropagation(); const el = $(`#hand .dt[data-id="${C.sel}"]`); playMine({ id: C.sel, end: m.end }, el); };
-      frag.appendChild(hit);
+      box.appendChild(hit);
     }
   }
-  box.appendChild(frag);
 }
 
 function place(e, r, rot) {
