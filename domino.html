@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0e2a1d">
+<meta name="theme-color" content="#4a1414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Domino 101 – Masa oyunları</title>
@@ -12,28 +12,34 @@
 <link rel="preload" href="assets/domino_das.webp" as="image">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/domino.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/xalca-domino.css">
 </head>
 <body class="dbody">
 
-<!-- OYUN TAP -->
+<!-- MASAYA OTUR -->
 <section id="setup" class="screen dsetup active">
   <header class="shead">
-    <a class="back" href="home.html" aria-label="Ana ekran">‹</a>
-    <h1>Oyun tap</h1>
+    <a class="back" href="home.html" aria-label="Ana menyu">‹</a>
+    <h1>Domino 101</h1>
     <button class="namechip" id="nameBtn"></button>
   </header>
-  <div class="slbl">Oyun</div>
   <div class="seg" id="segGame">
     <button class="on" data-v="101">101</button>
     <button data-soon="Domino Telefon">Telefon<i>tezliklə</i></button>
   </div>
-  <div class="slbl">Oyunçular</div>
-  <div class="seg" id="segPl">
-    <button class="on" data-v="2">2 nəfər</button>
-    <button data-soon="3 nəfərlik oyun">3 nəfər<i>tezliklə</i></button>
-    <button data-soon="2×2 komanda oyunu">2×2<i>tezliklə</i></button>
+  <div class="seatwrap">
+    <div class="seatinfo"><b>Boş minderə toxun</b>Kim oturacağını seç, oyun başlasın</div>
+    <div class="seattbl">
+      <div class="tb"><span>Xalça<br>üstündə</span></div>
+      <button class="chair top" id="chairTop">+ Otur<small>boş minder</small></button>
+      <button class="chair lft" data-soon="3 nəfərlik oyun">+<small>3-cü</small></button>
+      <button class="chair rgt" data-soon="2×2 komanda oyunu">+<small>4-cü</small></button>
+      <div class="chair me bot"><span id="meSeat">Sən</span><small>yerin</small></div>
+    </div>
   </div>
-  <div class="slbl">Qaydalar</div>
+  <div class="slbl">Masanın qaydaları</div>
   <div class="rules">
     <label class="opt"><span><b>Bazardan 2 daş</b><small>Son 2 daş həmişə bazarda qalır, onları götürmək olmaz</small></span>
       <input type="checkbox" id="optKeep"><i class="sw"></i></label>
@@ -41,11 +47,15 @@
       <input type="checkbox" id="optFree"><i class="sw"></i></label>
   </div>
   <button class="linkbtn" id="btnRules">101-in bütün qaydaları ›</button>
-  <div class="sgo">
-    <button class="btn gold" id="btnCpu">Kompüterə qarşı oyna</button>
-    <button class="btn green" id="btnOnline">Dostla onlayn oyna</button>
-  </div>
 </section>
+<div class="seatshade" id="seatShade"></div>
+<div class="seatsheet" id="seatSheet">
+  <h3>Bu minderə kim otursun?</h3>
+  <p>Seçən kimi oyun başlayır.</p>
+  <button class="who main" id="btnCpu"><i class="face"></i><span>Nizami (kompüter)<small>indi, gözləmədən</small></span></button>
+  <button class="who" id="btnOnline"><i>📨</i><span>Dostunu çağır<small>WhatsApp-la link göndər</small></span></button>
+  <button class="who soon" data-soon="Tanımadığın biri ilə oyun"><i>🎲</i><span>Tanımadığın biri<small>tezliklə</small></span></button>
+</div>
 
 <!-- ONLAYN OTAQ: GÖZLƏMƏ -->
 <section id="room" class="screen dsetup">
@@ -69,7 +79,7 @@
   <div class="gtop">
     <button class="xbtn" id="btnExit" aria-label="Masadan çıx">✕</button>
     <div class="scpill">
-      <span class="who">Sən</span><b id="scMe">0</b><i></i><b id="scOp">0</b><span class="who">Rəqib</span>
+      <span class="who">Sən</span><b id="scMe">0</b><i></i><b id="scOp">0</b><span class="who" id="scOpN">Rəqib</span>
     </div>
     <div class="rnd" id="rnd">Raund 1</div>
     <button class="bzbtn" id="bazar" aria-label="Bazar"><span class="dt back"></span><b id="bzN">14</b></button>
@@ -106,6 +116,20 @@
 <div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
 <div id="toast" class="toast"></div>
 
+<script>
+// Masaya otur: boş stula toxunanda kim oturacağını seçmək
+(function () {
+  const sh = document.getElementById('seatSheet'), sd = document.getElementById('seatShade');
+  const open = () => { sh.classList.add('show'); sd.classList.add('show'); };
+  const close = () => { sh.classList.remove('show'); sd.classList.remove('show'); };
+  document.getElementById('chairTop').onclick = open;
+  sd.onclick = close;
+  document.getElementById('btnCpu').addEventListener('click', close);
+  document.getElementById('btnOnline').addEventListener('click', close);
+  const n = localStorage.getItem('mo_name'); if (n) document.getElementById('meSeat').textContent = n;
+  if (location.hash === '#dost') { history.replaceState(null, '', location.pathname + location.search); setTimeout(open, 300); }
+})();
+</script>
 <script type="module" src="js/domino.js"></script>
 </body>
 </html>

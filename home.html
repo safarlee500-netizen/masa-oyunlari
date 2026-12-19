@@ -3,96 +3,178 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#140d07">
-<title>Masa oyunları – Ana ekran</title>
-<link rel="stylesheet" href="css/home.css">
+<meta name="theme-color" content="#4a1414">
+<title>Masa oyunları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/xalca.css">
 </head>
-<body>
-<div class="wrap">
+<body class="xc">
+<div class="x-app" id="app">
 
-  <!-- Profil -->
-  <div class="top">
-    <div class="ava" id="ava">S<span class="lv">4</span></div>
-    <div class="who">
-      <b id="pname">Oyunçu</b>
-      <small>Səviyyə 4</small>
-      <div class="xp"><i></i></div>
+<!-- ANA MENYU -->
+<section class="x-scr x-carpet" id="s-menu">
+  <div class="x-field">
+    <div class="x-head">
+      <div class="x-title"><span class="appname">ad sonra</span><small>masa oyunları</small></div>
+      <div class="x-meta"><span class="x-live"><i class="dot"></i>1 240 nəfər oyundadır</span><span class="x-cur"><i class="coin"></i><b class="cur-amt">340</b></span></div>
     </div>
-    <div class="pill"><svg class="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.5 1.1 4.3 2.5.8-1.4 2.3-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>3/3</div>
-    <div class="pill">☕ 650<span class="plus">+</span></div>
+    <nav class="x-tabsnav">
+      <button class="on tap">Oyunlar</button>
+      <button class="tap" data-go="profil">Profil</button>
+      <button class="tap" data-go="magaza">Bazar</button>
+      <button class="tap" data-go="liderler">Liderlər</button>
+      <button class="tap" data-go="ayarlar" aria-label="Ayarlar">⚙</button>
+    </nav>
+    <div class="x-scroll">
+      <a class="x-wait tap" href="domino.html">
+        <img src="assets/xalca/reqib_uz.jpg" alt="">
+        <span><small id="greet">Xoş gəldin!</small><b>Nizami səni gözləyir</b><em>Domino 101 · xalça üstündə</em></span>
+        <span class="x-go">›</span>
+      </a>
+      <div class="x-list">
+        <a class="x-row c0 tap" href="index.html#nerd"><span class="x-med"><img src="assets/nerd_taxta.jpg" alt=""></span><span class="x-n">Nərd<small>Uzun nərd · 2 nəfər</small></span><span class="x-go">›</span></a>
+        <a class="x-row c1 tap" href="domino.html"><span class="x-med"><img src="assets/domino_bos_das.webp" alt=""></span><span class="x-n">Domino 101<small>101 xala qədər · 2 nəfər</small></span><span class="x-go">›</span></a>
+        <button class="x-row c2 soonish tap" data-soon="Tavla"><span class="x-med"><img src="assets/tavla_taxta.jpg" alt=""></span><span class="x-n">Tavla<small>Qısa nərd · tezliklə</small></span><span class="x-go">›</span></button>
+        <button class="x-row c0 soonish tap" data-soon="Domino Telefon"><span class="x-med"><img src="assets/domino_das.webp" alt=""></span><span class="x-n">Telefon<small>Domino · tezliklə</small></span><span class="x-go">›</span></button>
+        <button class="x-row c1 soonish tap" data-soon="Durak"><span class="x-med"><img src="assets/kart_kral.webp" alt=""></span><span class="x-n">Durak<small>Kart oyunu · tezliklə</small></span><span class="x-go">›</span></button>
+        <button class="x-row c2 soonish tap" data-soon="Okey"><span class="x-med"><img src="assets/okey_saxta_das.webp" alt=""></span><span class="x-n">Okey<small>Daşlarla · tezliklə</small></span><span class="x-go">›</span></button>
+        <button class="x-row c0 soonish tap" data-soon="101 Okey"><span class="x-med"><img src="assets/okey_bos_das.webp" alt=""></span><span class="x-n">101 Okey<small>Daşlarla, xallı · tezliklə</small></span><span class="x-go">›</span></button>
+      </div>
+      <a class="x-quick tap" href="domino.html#dost">Dostunu çağır<small>Domino, WhatsApp-la link göndər</small></a>
+    </div>
   </div>
+</section>
 
-  <!-- Böyük kart -->
-  <section class="hero">
-    <div class="in">
-      <span class="live"><i class="dot"></i>4 652 oyunçu onlayn</span>
-      <h2>Son oynadığın oyun</h2>
-      <div class="big">Nərd<small>uzun nərd</small></div>
-      <a class="play" href="index.html#nerd"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>OYNA <span>· Rəqib tap</span></a>
+<!-- PROFİL -->
+<section class="x-scr" id="s-profil">
+  <div class="x-bar"><button class="x-back tap" data-go="menu">‹</button><h2>Mən</h2><span class="x-cur"><i class="coin"></i><b class="cur-amt">340</b></span></div>
+  <div class="x-scroll">
+    <div style="display:flex;gap:14px;align-items:center;padding:4px 14px 14px">
+      <div class="x-slot" style="width:96px;height:96px;border-radius:50%;flex:none"><div><b>Sənin personajın</b>şəkil sonra</div></div>
+      <div><div style="font-size:22px;font-weight:900" id="pname2">Oyunçu</div><div style="opacity:.8;font-size:14px">Səviyyə 7 · Xalçanın başında oturan</div></div>
     </div>
-    <div class="week" id="week"></div>
-    <div class="bonus"><span>Hər gün oyna, çay qazan</span><b>Bu gün +50 ☕</b></div>
-  </section>
-
-  <!-- Kubok -->
-  <section class="cup">
-    <div class="t">
-      <h3>Həftəlik kubok</h3>
-      <p>3 qələbə qazan · kubok və 300 ☕</p>
-      <span class="tm">Bitməsinə 2 g 14 s</span>
+    <div style="display:flex;gap:8px;padding:0 14px 14px"><input class="x-input" id="nameIn" maxlength="20" placeholder="Adını yaz"><button class="x-btn tap" id="nameOk">Saxla</button></div>
+    <div class="x-lvl"><i></i></div><div style="font-size:12px;opacity:.75;padding:4px 14px 12px">Növbəti səviyyəyə 380 xal qalıb</div>
+    <div class="x-stat"><div><b>248</b><small>oyun</small></div><div><b>141</b><small>qələbə</small></div><div><b>9</b><small>ən uzun seriya</small></div></div>
+    <div class="x-sec">Oyunlara görə qələbə</div>
+    <div class="x-items">
+      <div class="x-item"><div class="nm">Nərd</div><b>62</b></div>
+      <div class="x-item"><div class="nm">Domino 101</div><b>48</b></div>
     </div>
-    <div class="ring" style="--p:66"><div><b>2</b><small>/3</small></div></div>
-  </section>
-
-  <div class="online"><i class="dot"></i>2 115 oyun gedir · masalar dolur</div>
-
-  <!-- Oyunlar -->
-  <div class="sec"><h3>Oyunlar</h3><small>7 oyun</small></div>
-  <div class="grid">
-    <a class="tile wide" href="index.html#nerd">
-      <div class="ic i-nerd"></div>
-      <div><b>Nərd</b><div class="pl"><i></i>1 284 nəfər oynayır</div><span class="go">Oyna</span></div>
-    </a>
-    <button class="tile" data-soon="Tavla"><i class="soon">Tezliklə</i><div class="ic i-tavla"></div><b>Tavla</b><div class="pl"><i></i>842 nəfər</div></button>
-    <a class="tile" href="domino.html"><div class="ic i-d101"></div><b>Domino 101</b><div class="pl"><i></i>1 016 nəfər</div></a>
-    <button class="tile" data-soon="Domino Telefon"><i class="soon">Tezliklə</i><div class="ic i-dtel"></div><b>Telefon</b><div class="pl"><i></i>938 nəfər</div></button>
-    <button class="tile" data-soon="Durak"><i class="soon">Tezliklə</i><div class="ic i-durak"></div><b>Durak</b><div class="pl"><i></i>611 nəfər</div></button>
-    <button class="tile" data-soon="Okey"><i class="soon">Tezliklə</i><div class="ic i-okey"></div><b>Okey</b><div class="pl"><i></i>574 nəfər</div></button>
-    <button class="tile" data-soon="101 Okey"><i class="soon">Tezliklə</i><div class="ic i-okey101"></div><b>101 Okey</b><div class="pl"><i></i>387 nəfər</div></button>
-    <a class="tile inv" href="index.html#nerd"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.2-6 6.5-6s6 2.4 6.5 6M19 8v6M16 11h6"/></svg></div><b>Dostla oyna</b><div class="pl">link göndər</div></a>
+    <div style="font-size:12px;opacity:.65;padding:0 14px 20px">Rəqəmlər hələlik nümunədir, oyun nəticələri sonra bura yazılacaq.</div>
   </div>
+</section>
+
+<!-- MAĞAZA -->
+<section class="x-scr" id="s-magaza">
+  <div class="x-bar"><button class="x-back tap" data-go="menu">‹</button><h2>Bazar</h2><span class="x-cur"><i class="coin"></i><b class="cur-amt">340</b></span></div>
+  <div class="x-tabs"><button class="on tap" data-tab="t-pul">Abbası</button><button class="tap" data-tab="t-masa">Xalçalar</button><button class="tap" data-tab="t-das">Daşlar</button></div>
+  <div class="x-scroll">
+    <div id="t-pul" class="tabp">
+      <div class="x-grid2">
+        <div class="x-card"><div class="x-slot solid"><img class="coinimg" src="assets/xalca/abbasi.webp" alt=""><b>100</b></div><div class="pr">100 abbası</div><button class="x-btn tap" data-soon="Alış">0,99 ₼</button></div>
+        <div class="x-card"><div class="x-slot solid"><img class="coinimg" src="assets/xalca/abbasi.webp" alt=""><b>500</b></div><div class="pr">500 abbası</div><button class="x-btn tap" data-soon="Alış">3,99 ₼</button></div>
+        <div class="x-card"><div class="x-slot solid"><img class="coinimg" src="assets/xalca/abbasi.webp" alt=""><b>1 500</b></div><div class="pr">1 500 abbası</div><button class="x-btn tap" data-soon="Alış">9,99 ₼</button></div>
+        <div class="x-card"><div class="x-slot solid"><img class="coinimg" src="assets/xalca/abbasi.webp" alt=""><b>+20 pulsuz</b></div><div class="pr">+20 abbası</div><button class="x-btn sec tap" data-soon="Reklam bonusu">Reklama bax</button></div>
+      </div>
+    </div>
+    <div id="t-masa" class="tabp" hidden>
+      <div class="x-grid2">
+        <div class="x-card"><div class="x-slot solid"><img src="assets/xalca/xalca_masa.jpg" style="height:84px;width:100%;object-fit:cover" alt=""></div><div class="pr">Qırmızı Qarabağ</div><button class="x-btn sec tap">Səndədir</button></div>
+        <div class="x-card"><div class="x-slot"><div><b>Göy Quba</b>xalça şəkli</div></div><div class="pr">Göy Quba</div><button class="x-btn tap" data-soon="Masa alışı">400</button></div>
+        <div class="x-card"><div class="x-slot"><div><b>Şirvan</b>xalça şəkli</div></div><div class="pr">Şirvan</div><button class="x-btn tap" data-soon="Masa alışı">800</button></div>
+        <div class="x-card"><div class="x-slot"><div><b>Təbriz</b>xalça şəkli</div></div><div class="pr">Təbriz</div><button class="x-btn tap" data-soon="Masa alışı">1 200</button></div>
+      </div>
+    </div>
+    <div id="t-das" class="tabp" hidden>
+      <div class="x-grid2">
+        <div class="x-card"><div class="x-slot" style="border-style:solid"><img src="assets/domino_bos_das.webp" style="height:76px" alt=""></div><div class="pr">Fil sümüyü domino</div><button class="x-btn sec tap">Səndədir</button></div>
+        <div class="x-card"><div class="x-slot" style="border-style:solid"><img src="assets/nerd_daslar.webp" style="width:100%;height:76px;object-fit:contain" alt=""></div><div class="pr">Sədəf nərd daşları</div><button class="x-btn sec tap">Səndədir</button></div>
+      </div>
+    </div>
+    <div style="font-size:12px;opacity:.65;padding:14px">Mağaza hələ işləmir, alış yoxdur.</div>
+  </div>
+</section>
+
+<!-- LİDERLƏR -->
+<section class="x-scr" id="s-liderler">
+  <div class="x-bar"><button class="x-back tap" data-go="menu">‹</button><h2>Liderlər</h2><span class="x-cur"><i class="coin"></i><b class="cur-amt">340</b></span></div>
+  <div class="x-tabs"><button class="on tap" data-tab2>Bu həftə</button><button class="tap" data-tab2>Bütün vaxt</button><button class="tap" data-tab2>Dostlar</button></div>
+  <div class="x-scroll"><div class="x-items" id="lead"></div>
+    <div style="font-size:12px;opacity:.65;padding:0 14px 20px">Siyahı hələlik nümunədir.</div></div>
+</section>
+
+<!-- AYARLAR -->
+<section class="x-scr" id="s-ayarlar">
+  <div class="x-bar"><button class="x-back tap" data-go="menu">‹</button><h2>Ayarlar</h2></div>
+  <div class="x-scroll"><div class="x-items">
+    <div class="x-sec" style="padding:4px 0 0">Masa səsi</div>
+    <button class="x-opt tap" data-snd="cay"><div class="nm">Çayxana səsi<small>stəkan cingiltisi, zər səsi, söhbət uğultusu</small></div><span class="x-radio"></span></button>
+    <button class="x-opt tap" data-snd="saz"><div class="nm">Saz və muğam<small>arxada sakit saz</small></div><span class="x-radio"></span></button>
+    <button class="x-opt tap" data-snd="yox"><div class="nm">Səssiz</div><span class="x-radio"></span></button>
+    <div class="x-sec" style="padding:8px 0 0">Oyun</div>
+    <button class="x-opt tap" data-sw="vib"><div class="nm">Titrəmə</div><span class="x-sw"></span></button>
+    <button class="x-opt tap" data-sw="chat"><div class="nm">Söhbət<small>hazır sözlər və emojilər</small></div><span class="x-sw"></span></button>
+    <div style="font-size:12px;opacity:.65;padding:6px 2px">Səslər hələ əlavə olunmayıb, seçimin yadda saxlanır.</div>
+  </div></div>
+</section>
+
+<div class="x-toast" id="toast"></div>
 </div>
 
-<!-- Aşağı menyu -->
-<nav class="nav"><div class="bar">
-  <button data-soon="Mağaza"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mağaza</button>
-  <button data-soon="Liderlər"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Liderlər</button>
-  <a class="mid" href="index.html#nerd"><span><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>OYNA</a>
-  <button data-soon="Klub"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Klub</button>
-  <button data-soon="Dostlar"><span class="badge"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.2-6 6.5-6s6 2.4 6.5 6"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2 .9 3.3 2.9 3.5 5.6"/></svg></span>Dostlar</button>
-</div></nav>
-<div class="toast" id="toast"></div>
-
 <script>
-// Görünüş nümunəsidir: rəqəmlər nümunədir, düymələrin çoxu hələ işləmir.
-const name = localStorage.getItem('mo_name') || 'Oyunçu';
-document.getElementById('pname').textContent = name;
-document.getElementById('ava').firstChild.textContent = name.trim().charAt(0).toUpperCase() || 'O';
-const days = ['B.e', 'Ç.a', 'Ç', 'C.a', 'C', 'Ş', 'B'];
-const today = (new Date().getDay() + 6) % 7; // 0 = bazar ertəsi
-let streak = 0;
-const cells = days.map((d, i) => {
-  const cls = i < today ? 'done' : i === today ? 'today' : '';
-  if (i <= today) streak++;
-  const mark = i < today ? '✓' : i === today ? '+50' : '';
-  return `<div class="day ${cls}">${d}<i>${mark}</i></div>`;
-}).join('');
-document.getElementById('week').innerHTML = `<div class="streak">🔥<span>${streak}</span></div>` + cells;
-let t;
-document.querySelectorAll('[data-soon]').forEach(b => b.onclick = () => {
-  const e = document.getElementById('toast'); e.textContent = b.dataset.soon + ' tezliklə gəlir';
-  e.classList.add('show'); clearTimeout(t); t = setTimeout(() => e.classList.remove('show'), 2200);
+const $ = s => document.querySelector(s);
+const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+const getName = () => localStorage.getItem('mo_name') || '';
+
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000); }
+function show(id) { document.querySelectorAll('.x-scr').forEach(s => s.classList.toggle('on', s.id === 's-' + id)); }
+function route() { const h = (location.hash || '#menu').slice(1); show(['profil', 'magaza', 'liderler', 'ayarlar'].includes(h) ? h : 'menu'); }
+
+function renderName() {
+  const n = getName();
+    $('#pname2').textContent = n || 'Oyunçu';
+  $('#nameIn').value = n;
+  document.querySelector('.me-n').textContent = n || 'Sən';
+  const hr = new Date().getHours();
+  const g = hr < 5 ? 'Gecən xeyrə' : hr < 12 ? 'Sabahın xeyir' : hr < 18 ? 'Günortan xeyir' : 'Axşamın xeyir';
+  $('#greet').textContent = `${g}${n ? ', ' + n : ''}!`;
+}
+
+const LB = [['Elnur', 'Bakı', 4820], ['Səbinə', 'Sumqayıt', 4510], ['Rauf', 'Gəncə', 4390], ['Vüsal', 'Bakı', 4105], ['Aytən', 'Lənkəran', 3980],
+  ['Kamran', 'Şəki', 3720], ['Nigar', 'Bakı', 3655], ['Tural', 'Mingəçevir', 3410], ['Ülviyyə', 'Quba', 3290], ['Orxan', 'Bakı', 3150]];
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+$('#lead').innerHTML = LB.map(([n, c, p], i) => `<div class="x-item"><span class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><div class="x-slot"><div>şəkil</div></div><div class="nm">${n}<small>${c}</small></div><span class="x-cur"><i class="coin"></i>${fmt(p)}</span></div>`).join('')
+  + `<div class="x-item mine"><span class="rk">23</span><div class="x-slot"><div>şəkil</div></div><div class="nm"><span class="me-n"></span><small>Sən</small></div><span class="x-cur"><i class="coin"></i>340</span></div>`;
+
+function renderSet() {
+  const snd = LS.get('mo_snd', 'cay');
+  document.querySelectorAll('[data-snd]').forEach(b => b.querySelector('.x-radio').classList.toggle('on', b.dataset.snd === snd));
+  const sw = LS.get('mo_sw', { vib: true, chat: true });
+  document.querySelectorAll('[data-sw]').forEach(b => b.querySelector('.x-sw').classList.toggle('on', sw[b.dataset.sw] !== false));
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-soon],[data-tab],[data-tab2],[data-snd],[data-sw]');
+  if (!t) return;
+  if (t.dataset.go) {
+    if (t.dataset.go === 'menu') { history.replaceState(null, '', location.pathname); route(); }
+    else location.hash = t.dataset.go;
+    return;
+  }
+  if (t.dataset.soon) return toast(`${t.dataset.soon} tezliklə gəlir`);
+  if (t.dataset.tab) {
+    t.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
+    document.querySelectorAll('.tabp').forEach(p => p.hidden = p.id !== t.dataset.tab); return;
+  }
+  if (t.hasAttribute('data-tab2')) { t.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if (t.dataset.snd) { LS.set('mo_snd', t.dataset.snd); return renderSet(); }
+  if (t.dataset.sw) { const sw = LS.get('mo_sw', { vib: true, chat: true }); sw[t.dataset.sw] = sw[t.dataset.sw] === false; LS.set('mo_sw', sw); return renderSet(); }
 });
+$('#nameOk').onclick = () => { const v = $('#nameIn').value.trim().slice(0, 20); if (!v) return toast('Adını yaz'); localStorage.setItem('mo_name', v); renderName(); toast('Adın saxlandı'); };
+window.addEventListener('hashchange', route);
+renderName(); renderSet(); route();
 </script>
 </body>
 </html>

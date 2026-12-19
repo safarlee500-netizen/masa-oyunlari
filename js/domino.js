@@ -38,7 +38,22 @@ function snd(f, t = 0.07, v = 0.12, type = 'triangle') {
     o.start(); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t); o.stop(ac.currentTime + t);
   } catch (e) { }
 }
-const clack = () => { snd(1500, 0.03, 0.15, 'square'); setTimeout(() => snd(950, 0.05, 0.09, 'square'), 22); };
+// daşın masaya dəyməsi: qısa küy partlayışı (taqqıltı)
+let noiseBuf;
+function clack(vol = 0.5) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (!noiseBuf) {
+      noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.06), ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.008));
+    }
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 2200 + Math.random() * 600; bp.Q.value = 1.4;
+    g.gain.value = vol; src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start();
+    snd(420 + Math.random() * 60, 0.05, 0.05, 'sine');
+  } catch (e) { }
+}
 
 // ---------------- Daşın şəkli ----------------
 const P = { a: 22, m: 50, z: 78 };
@@ -63,7 +78,7 @@ const center = r => [r.left + r.width / 2, r.top + r.height / 2];
 
 // ---------------- Vəziyyət ----------------
 let C = null;
-const names = p => (C && C.names[p]) || (p === C.me ? 'Sən' : C.mode === 'cpu' ? 'Kompüter' : 'Rəqib');
+const names = p => (C && C.names[p]) || (p === C.me ? 'Sən' : C.mode === 'cpu' ? 'Nizami' : 'Rəqib');
 
 function stopGame() {
   if (!C) return;
@@ -83,7 +98,7 @@ function newCtx(extra) {
 
 function startCpu() {
   stopGame();
-  C = newCtx({ mode: 'cpu', names: [store.name || 'Sən', 'Kompüter'] });
+  C = newCtx({ mode: 'cpu', names: [store.name || 'Sən', 'Nizami'] });
   enterGame();
   setState(E.newRound(null, rand, store.opt));
 }
@@ -124,7 +139,7 @@ async function present(ctx, prev, ng, animate) {
 function render() {
   if (!C || !C.g) return;
   const g = C.g, me = C.me, op = 1 - me;
-  $('#scMe').textContent = g.sc[me]; $('#scOp').textContent = g.sc[op];
+  showScores(g);
   $('#rnd').textContent = `Raund ${g.rn}`;
   $('#bzN').textContent = g.bz.length;
   const pl = [];
@@ -133,6 +148,7 @@ function render() {
   $('#pendLine').innerHTML = pl.join(' · ');
   const on = names(op);
   $('#oName').textContent = on;
+  if ($('#scOpN')) $('#scOpN').textContent = on;
   $('#avaL').textContent = (on.trim()[0] || 'R').toUpperCase();
   $('#oCnt').textContent = C.dealing ? 0 : g.hands[op].length;
   const d = $('#oDot');
@@ -141,6 +157,31 @@ function render() {
   renderHand();
   renderTurn();
   renderBazar();
+}
+
+// hesab sayaraq artır, yanında «+N» uçur
+function showScores(g) {
+  const me = C.me, op = 1 - me;
+  const prev = C.shownSc || [g.sc[0], g.sc[1]];
+  C.shownSc = [g.sc[0], g.sc[1]];
+  for (const [p, el] of [[me, $('#scMe')], [op, $('#scOp')]]) {
+    const a = prev[p], b = g.sc[p];
+    if (b <= a || C.dealing) { el.textContent = b; continue; }
+    const t0 = performance.now(), dur = 900;
+    const stepF = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(a + (b - a) * k); if (k < 1) requestAnimationFrame(stepF); };
+    requestAnimationFrame(stepF);
+    const f = document.createElement('div'); f.className = 'plus'; f.textContent = '+' + (b - a);
+    const r = el.getBoundingClientRect(); f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.bottom + 4) + 'px';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1500);
+    snd(780, 0.12, 0.08); setTimeout(() => snd(1040, 0.15, 0.08), 120);
+  }
+}
+
+function banner(text) {
+  const b = document.createElement('div'); b.className = 'banner'; b.textContent = text;
+  $('#table').appendChild(b);
+  snd(523, 0.12, 0.1); setTimeout(() => snd(784, 0.25, 0.1), 110);
+  return new Promise(res => setTimeout(() => { b.remove(); res(); }, 1150));
 }
 
 function myLegal() {
@@ -170,7 +211,7 @@ function renderChain(hideIdx = -1) {
   const g = C.g, box = $('#chain');
   const W = box.clientWidth, H = box.clientHeight;
   box.querySelectorAll('.ghost,.ghostHit,.hintlbl').forEach(e => e.remove());
-  if (!box.querySelector('.watermark')) box.insertAdjacentHTML('afterbegin', '<div class="watermark">ÇAYXANA</div>');
+  if (!box.querySelector('.watermark')) box.insertAdjacentHTML('afterbegin', '<div class="watermark"></div>');
   const old = new Map([...box.querySelectorAll('.dt.ct')].map(e => [e.dataset.k, e]));
   if (!W || !H || C.dealing || !g.chain.length) {
     old.forEach(e => e.remove());
@@ -255,7 +296,7 @@ function renderHand(hideId = -1) {
     const e = tileEl(a, b, cls);
     e.style.width = w + 'px'; e.style.height = 2 * w + 'px';
     e.dataset.id = id;
-    e.onclick = () => tapTile(id, e);
+    e.onpointerdown = ev => pressTile(id, e, ev);
     box.appendChild(e);
   }
 }
@@ -333,8 +374,9 @@ async function flyPlay(ctx, ng, L) {
   const el = document.createElement('span'); el.className = 'dt';
   el.innerHTML = tgt.innerHTML;
   const srcScale = L.p === ctx.me ? (src.width / u) : 0.7;
-  await flyTile(el, { x: sx, y: sy, w: u, rot: 0, s: srcScale }, { x: tx, y: ty, rot, s: 1 }, 340);
+  await flyTile(el, { x: sx, y: sy, w: u, rot: 0, s: srcScale }, { x: tx, y: ty, rot, s: 1 }, L.p === ctx.me ? 260 : 380);
   tgt.classList.remove('hid');
+  tgt.classList.add('land'); setTimeout(() => tgt.classList.remove('land'), 320);
   clack();
 }
 
@@ -441,7 +483,8 @@ async function after(ctx) {
 
 async function cpuAct(ctx, g) {
   const m = E.aiMove(g);
-  await sleep(m ? 700 + rand() * 600 : E.canDraw(g) ? 450 : 900);
+  const nOpt = E.legal(g).length;
+  await sleep(m ? (nOpt <= 1 ? 450 + rand() * 350 : 650 + rand() * 1100) : E.canDraw(g) ? 260 : 900);
   if (!ctx.alive || ctx.g !== g) return;
   if (m) act(ctx, E.play(g, m));
   else if (E.canDraw(g)) act(ctx, E.draw(g, Math.floor(rand() * E.bazarLeft(g))));
@@ -455,6 +498,70 @@ function act(ctx, ng) {
 }
 
 // ---------------- Toxunuşlar ----------------
+// ---------- sürüşdürüb qoymaq ----------
+function pressTile(id, el, ev) {
+  if (!C || ev.button > 0) return;
+  ev.preventDefault();
+  const sx = ev.clientX, sy = ev.clientY, pid = ev.pointerId;
+  let drag = null;
+  try { el.setPointerCapture(pid); } catch (e) { }
+  const canDrag = () => C && !C.busy && !C.dealing && C.g.phase === 'move' && C.g.turn === C.me && optionsFor(id).length > 0;
+  const move = e => {
+    if (e.pointerId !== pid) return;
+    if (!drag) {
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10 || !canDrag()) return;
+      const r = el.getBoundingClientRect();
+      const [a, b] = E.TILES[id];
+      const c = tileEl(a, b, 'drag');
+      Object.assign(c.style, { position: 'fixed', width: r.width + 'px', height: r.height + 'px', transition: 'none', transform: 'scale(1.08)' });
+      $('#fly').appendChild(c);
+      drag = { c, dx: sx - r.left, dy: sy - r.top, w: r.width, h: r.height };
+      el.classList.add('hid');
+      C.sel = id; renderChain(); renderTurn();
+    }
+    drag.c.style.left = (e.clientX - drag.dx) + 'px';
+    drag.c.style.top = (e.clientY - drag.dy) + 'px';
+    // yaxın ucu işıqlandır
+    const hit = nearestHit(e.clientX, e.clientY);
+    document.querySelectorAll('#chain .ghostHit').forEach(h => h.classList.toggle('near', h === hit));
+  };
+  const up = e => {
+    if (e.pointerId !== pid) return;
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    if (!drag) { if (e.type === 'pointerup') tapTile(id, el); return; }
+    const hit = nearestHit(e.clientX, e.clientY);
+    const opts = optionsFor(id);
+    const handTop = $('#hand').getBoundingClientRect().top;
+    let m = hit ? opts.find(o => o.end === hit.dataset.end) : null;
+    if (!m && opts.length === 1 && e.clientY < handTop - 10) m = opts[0];
+    const cr = drag.c.getBoundingClientRect();
+    if (m && C && !C.busy) {
+      drag.c.remove();
+      C.flySrc = cr;
+      playMine(m, null, cr);
+    } else {
+      // geri qayıt
+      const r = el.getBoundingClientRect();
+      drag.c.style.transition = 'left .2s, top .2s, transform .2s';
+      drag.c.style.left = r.left + 'px'; drag.c.style.top = r.top + 'px'; drag.c.style.transform = 'scale(1)';
+      setTimeout(() => { drag.c.remove(); el.classList.remove('hid'); }, 210);
+      if (C) { C.sel = opts.length > 1 ? id : null; renderChain(); renderHand(); renderTurn(); }
+    }
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+
+function nearestHit(x, y) {
+  let best = null, bd = 1e9;
+  document.querySelectorAll('#chain .ghostHit').forEach(h => {
+    const r = h.getBoundingClientRect(), m = 26;
+    if (x < r.left - m || x > r.right + m || y < r.top - m || y > r.bottom + m) return;
+    const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+    if (d < bd) { bd = d; best = h; }
+  });
+  return best;
+}
+
 function tapTile(id, el) {
   if (!C || C.busy || C.dealing) return;
   const g = C.g;
@@ -474,11 +581,11 @@ function tapTile(id, el) {
   renderChain(); renderHand(); renderTurn();
 }
 
-function playMine(m, el) {
+function playMine(m, el, srcRect) {
   if (!C || C.busy) return;
   const g = C.g;
   if (!E.legal(g).some(x => x.id === m.id && x.end === m.end)) return;
-  C.flySrc = (el || $('#hand')).getBoundingClientRect();
+  C.flySrc = srcRect || (el || $('#hand')).getBoundingClientRect();
   C.sel = null; C.bzOpen = false;
   act(C, E.play(g, m));
 }
@@ -496,9 +603,15 @@ function drawMine(i) {
 }
 
 // ---------------- Raund sonu ----------------
-function roundOver(ctx) {
+async function roundOver(ctx) {
   const g = ctx.g, me = ctx.me, op = 1 - me, R = E.parseRes(g.res);
   const L = g.last;
+  if (R && R.kind !== 'q' && !ctx.bannered) {
+    ctx.bannered = g.seq;
+    await banner(R.kind === 'd' ? 'Domino!' : 'Balıq!');
+    if (!ctx.alive || ctx.g !== g) return;
+  }
+  ctx.bannered = false;
   C.bzOpen = false; renderBazar();
   if (L && L.k === 'quit') {
     const iQuit = L.p === me;
@@ -520,8 +633,8 @@ function roundOver(ctx) {
   } else {
     title = iWon ? 'Sən raundu uddun!' : `${esc(names(w))} raundu uddu!`;
     const pts = h[1 - w], carry = R.total - pts;
-    const loserTiles = g.hands[1 - w].map(id => tileHTML(E.TILES[id][0], E.TILES[id][1])).join('');
-    gain = `<div class="gain">${loserTiles ? `<span class="rhand">${loserTiles}</span>` : ''}<span>→ +${R.total}</span></div>`;
+    const loserTiles = g.hands[1 - w].map((id, k) => tileHTML(E.TILES[id][0], E.TILES[id][1], 'rev" style="animation-delay:' + (k * 0.12) + 's')).join('');
+    gain = `<div class="gain">${loserTiles ? `<span class="rhand">${loserTiles}</span>` : ''}<span>→ +<span id="cntUp" data-to="${R.total}">0</span></span></div>`;
     if (R.kind === 'b') notes.push(`Oyun bağlı gəldi: sənin əlində ${h[me]}, ${esc(names(op))} əlində ${h[op]} xal. Az sayı olan qazandı.`);
     if (carry > 0) notes.push(`+${carry} əvvəlki bərabər raunddan gəldi.`);
     if (R.code === 'O') notes.push('13-ü keçdi, hesab açıldı.');
@@ -543,6 +656,12 @@ function roundOver(ctx) {
     <button class="btn gold" id="again">${g.mo ? 'Yeni matç' : 'Davam · <span id="cd">5</span>'}</button>
     ${g.mo ? '<button class="btn plain" id="toMenu">Menyuya qayıt</button>' : ''}`, b => {
     b.querySelector('#again').onclick = () => nextRound(ctx);
+    const cu = b.querySelector('#cntUp');
+    if (cu) {
+      const to = +cu.dataset.to, t0 = performance.now() + g.hands[1 - w].length * 120, dur = 700;
+      const st = now => { const k = Math.max(0, Math.min(1, (now - t0) / dur)); cu.textContent = Math.round(to * k); if (k < 1) requestAnimationFrame(st); else snd(988, 0.15, 0.08); };
+      requestAnimationFrame(st);
+    }
     const tm = b.querySelector('#toMenu');
     if (tm) tm.onclick = () => { closeModal(); stopGame(); setUrlCode(null); show('setup'); };
     if (!g.mo) {
