@@ -1,0 +1,42 @@
+/* 2. Köhnə Bakı həyəti: daş masa, tənək kölgəsi, isti işıq */
+:root{
+  --page:#cdbb98;--bg:#efe4cd;--ink:#3b2613;--gold:#c8902e;--font:'Nunito',sans-serif;--hfont:900 20px 'Nunito',sans-serif;
+  --btnbg:#5a3a1c;--btnink:#fff3dc;--btnr:999px;--btnsh:0 6px 14px rgba(90,58,28,.35);
+  --btn2bg:#e2d3b4;--btn2ink:#4a2f16;
+  --curbg:#fff8ea;--curink:#4a2f16;--curibg:#f1e2c2;
+  --rowbg:#fff8ea;--rowink:#3b2613;--rowr:18px;
+  --slotline:rgba(90,58,28,.4);--slotbg:rgba(255,255,255,.35);--slotink:#6b4a2a;
+  --tablebg:radial-gradient(circle at 35% 30%,#d9d4c8,#a9a294 70%);--tablesh:inset 0 -6px 0 #8f887a,0 14px 24px rgba(60,40,20,.3);--tableink:#3b2613;--tabler:50%;
+  --chairbg:#f7eedb;--chairink:#7a5a35;--chairline:#b99c6e;--chairme:#5d7a3a;--chairmeink:#fff;--chairtaken:#8c6a3d;
+  --tablescrbg:linear-gradient(#e9dcc1,#d8c7a3);
+  --felt:radial-gradient(ellipse at 45% 35%,#e2ddd2,#b5ad9e 80%);--feltsh:inset 0 -8px 0 #9c9586,0 10px 22px rgba(60,40,20,.3);--feltr:28px;
+  --scorebg:#fff8eacc;--scoreink:#3b2613;--namebg:#5a3a1c;--nameink:#fff3dc;--turnbg:#5d7a3a;--turnink:#fff;
+  --sheetbg:#fff8ea;--sheetink:#3b2613;--backtile:#8c6a3d;
+}
+#app{background:radial-gradient(circle at 80% -10%,rgba(255,214,140,.7),transparent 55%),linear-gradient(#f3e9d4,#e6d6b6)}
+.tablescr{background:radial-gradient(circle at 50% -20%,rgba(255,220,150,.8),transparent 60%),linear-gradient(#e9dcc1,#d6c4a0)}
+.tablescr::before{content:"🍃🍇🍃🍃🍇🍃🍃🍇🍃";position:absolute;top:-6px;left:0;right:0;text-align:center;font-size:22px;letter-spacing:6px;opacity:.55;pointer-events:none}
+.opp .slot{border-radius:60px 60px 18px 18px}
+.hintline{margin-top:10px;font-size:13px;background:#fff8eacc;padding:5px 12px;border-radius:999px}
+.nfelt{background:radial-gradient(ellipse at 45% 35%,#e2ddd2,#b5ad9e 80%)}
+
+/* Menyu */
+.hy-top{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 16px 8px}
+.hy-hi{font:700 30px 'Amatic SC',cursive;line-height:1;color:#5a3a1c;margin-bottom:4px}
+.hy-hero{margin:4px 14px 0;position:relative}
+.hy-hero .slot{height:190px;border-radius:120px 120px 22px 22px}
+.hy-heroin{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-26px;padding:0 10px;position:relative}
+.hy-heroin span{background:#fff8ea;padding:8px 12px;border-radius:999px;font-size:13px;box-shadow:0 4px 10px rgba(60,40,20,.15)}
+.hy-heroin .btn{height:46px;font-size:16px}
+.hy-t{font:700 28px 'Amatic SC',cursive;color:#5a3a1c;padding:18px 16px 8px}
+.hy-doors{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 14px}
+.hy-door{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px 12px;border-radius:80px 80px 14px 14px;
+  background:linear-gradient(#7a5230,#5a3a1c);color:#fff3dc;border:3px solid #c8902e;box-shadow:inset 0 0 0 3px #3b2613,0 8px 14px rgba(60,40,20,.3)}
+.hy-win{width:76px;height:76px;border-radius:40px 40px 8px 8px;background:#f3e6c9;display:grid;place-items:center;margin-bottom:6px;box-shadow:inset 0 0 0 3px #3b2613;color:#5a3a1c;font-size:28px}
+.hy-win img{width:58px;height:58px;object-fit:contain}
+.hy-door b{font-size:16px}
+.hy-door small{font-size:12px;opacity:.8}
+.hy-more{background:linear-gradient(#8a9b6a,#5d7a3a)}
+.hy-nav{position:absolute;left:16px;right:16px;bottom:14px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:999px;background:#5d7a3a;box-shadow:0 10px 24px rgba(40,50,20,.35);z-index:5}
+.hy-nav button{display:flex;flex-direction:column;align-items:center;font-size:20px;color:#fff;padding:4px 0}
+.hy-nav span{font-size:11px;font-weight:800}

@@ -1,0 +1,45 @@
+/* 4. Müasir: sadə, təmiz, qoz və qızılı */
+:root{
+  --page:#e9e2d6;--bg:#f7f3ec;--ink:#2a1e15;--gold:#c79a3c;--font:'Inter',sans-serif;--hfont:700 20px 'Inter',sans-serif;
+  --btnbg:#4b3526;--btnink:#fff;--btnr:16px;
+  --btn2bg:#ece4d6;--btn2ink:#4b3526;
+  --curbg:#fff;--curink:#2a1e15;--curibg:#f6ead1;
+  --rowbg:#fff;--rowink:#2a1e15;--rowr:16px;
+  --slotline:#d6c8b2;--slotbg:#fbf8f2;--slotink:#8a7660;--slotr:20px;
+  --tablebg:linear-gradient(135deg,#7a5438,#4b3526);--tablesh:0 14px 30px rgba(75,53,38,.25);--tableink:#f7ead4;--tabler:28px;
+  --chairbg:#fff;--chairink:#8a7660;--chairline:#d6c8b2;--chairme:#4b3526;--chairmeink:#fff;--chairtaken:#c79a3c;
+  --tablescrbg:#f7f3ec;
+  --felt:linear-gradient(160deg,#7a5438,#4b3526);--feltsh:0 12px 28px rgba(75,53,38,.25);--feltr:26px;
+  --scorebg:rgba(255,255,255,.14);--scoreink:#fff;--namebg:#fff;--nameink:#2a1e15;--turnbg:#c79a3c;--turnink:#fff;
+  --sheetbg:#fff;--sheetink:#2a1e15;--backtile:#c9b79c;
+}
+.hintline{margin-top:10px;font-size:13px;color:#f7ead4;opacity:.9}
+.opp .slot{border-radius:24px}
+.nfelt{background:#efe7d9;box-shadow:none}
+
+.md-top{display:flex;justify-content:space-between;align-items:center;padding:16px}
+.md-top small{display:block;color:#8a7660;font-size:14px}
+.md-top b{font-size:24px}
+.md-r{display:flex;gap:8px;align-items:center}
+.md-ic{width:40px;height:40px;border-radius:12px;background:#fff;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.md-hero{position:relative;display:block;width:calc(100% - 32px);margin:0 16px;height:170px;border-radius:24px;overflow:hidden;background:#4b3526;color:#fff;text-align:left}
+.md-hero img{position:absolute;right:-50px;top:-20px;width:230px;height:230px;object-fit:cover;border-radius:24px;transform:rotate(-12deg);opacity:.9}
+.md-ht{position:relative;z-index:2;padding:18px;width:62%}
+.md-ht small{display:block;color:#e8cf9b;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.md-ht b{display:block;font-size:21px;margin:4px 0}
+.md-ht span{font-size:13px;opacity:.85}
+.md-cont{position:absolute;left:18px;bottom:16px;z-index:2;background:#c79a3c;color:#fff;font-weight:700;font-size:14px;padding:9px 14px;border-radius:12px}
+.md-sec{display:flex;justify-content:space-between;align-items:baseline;padding:22px 16px 10px}
+.md-sec b{font-size:18px}.md-sec small{color:#8a7660;font-size:13px}
+.md-games{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+.md-g{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:18px;background:#fff;text-align:left;box-shadow:0 2px 10px rgba(75,53,38,.06)}
+.md-g span{width:100%;aspect-ratio:1;border-radius:12px;background:#f3ece0;display:grid;place-items:center;margin-bottom:6px}
+.md-g img{width:62px;height:62px;object-fit:contain}
+.md-g b{font-size:14px}.md-g small{font-size:11px;color:#8a7660}
+.md-today{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+.md-today div{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(75,53,38,.06)}
+.md-today b{font-size:20px;display:block}.md-today small{font-size:11px;color:#8a7660}
+.md-nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #ece4d6;padding:8px 0 14px}
+.md-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:#8a7660}
+.md-nav i{font-style:normal;font-size:20px;line-height:24px}
+.md-nav .on{color:#4b3526}
