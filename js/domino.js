@@ -281,7 +281,8 @@ function renderTurn(text) {
 }
 
 function renderBazar() {
-  const g = C.g, mine = g.phase === 'move' && g.turn === C.me && !C.busy && !C.dealing;
+  // panel animasiya zamanı da bağlanmır: uyğun daş gələnə (və ya bazar bitənə) qədər açıq qalır
+  const g = C.g, mine = g.phase === 'move' && g.turn === C.me && !C.dealing;
   const can = mine && E.canDraw(g), forced = can && !E.legal(g).length;
   $('#bazar').classList.toggle('go', can);
   const panel = $('#bzPanel');

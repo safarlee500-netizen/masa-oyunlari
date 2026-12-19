@@ -22,33 +22,36 @@ export function layoutChain(chain, start, X, extra = { L: { dbl: false }, R: { d
     const down = side === 'R' ? 1 : -1;
     let dir = side === 'R' ? 1 : -1;
     let x = side === 'R' ? (sd ? 0.5 : 1) : (sd ? -0.5 : -1);
-    let y = 0, mode = 'h', cx = 0, cur = 0, len = 0;
+    let y = 0, mode = 'h', cx = 0, cur = 0, len = 0, prevCross = sd;
     const idxs = [];
     if (side === 'R') for (let i = start + 1; i < chain.length; i++) idxs.push(i);
     else for (let i = start - 1; i >= 0; i--) idxs.push(i);
+    let lastV = null; // sütundakı son şaquli adi daş
     const place = (dbl) => {
+      // sütundan çıxış: sütun ən azı 4 vahiddirsə, son sütun daşı şaquli adi daşdırsa və gələn daş qoşa deyilsə.
+      // Belə olanda yeni sıra heç vaxt qoşa ilə başlamır və qoşa şaquli daşın yanında əyri durmur.
+      if (mode === 'v' && len >= 4 && !dbl && lastV) {
+        y = cur - 0.5 * down; dir = -dir; mode = 'h';
+        x = dir > 0 ? lastV.x + lastV.w : lastV.x; prevCross = false;
+      }
       if (mode === 'h') {
         const along = dbl ? 1 : 2, far = x + dir * along;
-        // qoşa heç vaxt dönmə yaratmır: eninə sırada qalır
-        if (dbl || Math.abs(far) <= X) {
+        // qoşa heç vaxt dönmə yaratmır: eninə sırada qalır.
+        // Eninə qoşadan dərhal sonra da dönülmür (qoşanın yanında şaquli daş əyri görünür): bir daş da düz gedir.
+        if (dbl || prevCross || Math.abs(far) <= X) {
           const r = dbl ? { x: Math.min(x, far), y: y - 1, w: 1, h: 2, cross: true } : { x: Math.min(x, far), y: y - 0.5, w: 2, h: 1 };
           r.inner = dir > 0 ? 'left' : 'right';
-          x = far;
+          x = far; prevCross = dbl;
           return r;
         }
         // dönmə: sütuna keç
-        mode = 'v'; cx = x + dir * 0.5; cur = down > 0 ? y - 0.5 : y + 0.5; len = 0;
+        mode = 'v'; cx = x + dir * 0.5; cur = down > 0 ? y - 0.5 : y + 0.5; len = 0; lastV = null; prevCross = false;
       }
-      // sütun
+      // sütun: adi daş şaquli, qoşa üfüqi (yenə eninə)
       let r;
-      if (dbl) { r = { x: cx - 1, y: down > 0 ? cur : cur - 1, w: 2, h: 1, cross: true, hd: true }; cur += down; len += 1; }
-      else { r = { x: cx - 0.5, y: down > 0 ? cur : cur - 2, w: 1, h: 2 }; cur += 2 * down; len += 2; }
+      if (dbl) { r = { x: cx - 1, y: down > 0 ? cur : cur - 1, w: 2, h: 1, cross: true, hd: true }; cur += down; len += 1; lastV = null; }
+      else { r = { x: cx - 0.5, y: down > 0 ? cur : cur - 2, w: 1, h: 2 }; cur += 2 * down; len += 2; lastV = r; }
       r.inner = down > 0 ? 'top' : 'bottom';
-      if (len >= 4) {
-        // sütun bitdi: yeni sıra əks istiqamətdə, son daşın yanından başlayır
-        y = cur - 0.5 * down; dir = -dir; mode = 'h';
-        x = dir > 0 ? r.x + r.w : r.x;
-      }
       return r;
     };
     for (const i of idxs) {
@@ -93,11 +96,11 @@ export function overlaps(rs) {
 // Yer çatmayanda daş ölçüsü kiçilir (bütün daşlar birlikdə, yavaşca).
 export function fitLine(chain, start, W, H, maxU = 24, minU = 10) {
   for (let u = maxU; u >= minU; u -= 1) {
-    const X = Math.max(3, Math.floor(W / (2 * u)) - 2);
+    const X = Math.max(3, Math.floor(W / (2 * u)) - 4);
     const L = layoutChain(chain, start, X);
     const halfW = Math.max(-L.bbox.x0, L.bbox.x1);
     if (2 * halfW * u <= W + 0.5 && L.bbox.h * u <= H + 0.5) return { X, u, L };
   }
-  const u = minU, X = Math.max(3, Math.floor(W / (2 * u)) - 2);
+  const u = minU, X = Math.max(3, Math.floor(W / (2 * u)) - 4);
   return { X, u, L: layoutChain(chain, start, X) };
 }
