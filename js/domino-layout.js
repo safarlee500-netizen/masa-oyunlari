@@ -82,3 +82,17 @@ export function overlaps(rs) {
   }
   return null;
 }
+
+// Dominoxana kimi: daşlar sabit ölçüdə, zəncir ekranın ortasında düz gedir və yalnız kənarda dönür.
+// Sığmayanda daşlar kiçilir.
+export function fitLine(chain, start, W, H, maxU = 28, minU = 12) {
+  let last = null;
+  for (let u = maxU; u >= minU; u -= 1) {
+    const X = Math.max(3, Math.floor(W / (2 * u) - 1));
+    const L = layoutChain(chain, start, X);
+    last = { X, u, L };
+    if (L.bbox.w * u <= W + 0.5 && L.bbox.h * u <= H + 0.5) return last;
+  }
+  // ən kiçik ölçüdə də sığmırsa, köhnə üsulla sığdır
+  return fit(chain, start, W, H, minU);
+}

@@ -446,7 +446,7 @@ async function joinOnline(code) {
   $('#roomInfo').textContent = 'Otağa qoşulur…'; $('#roomStatus').innerHTML = '<span class="spin"></span> Bir az gözlə…';
   try {
     const res = await Net.Room.join(code, store.uid, name, 'nerd');
-    if (res.error === 'oyun' && res.game === 'd101') { location.replace('domino.html' + location.search); return; }
+    if (res.error === 'oyun' && String(res.game).startsWith('d101')) { location.replace('domino.html' + location.search); return; }
     if (res.error) {
       show('menu'); setUrlCode(null);
       return toast(res.error === 'dolu' ? 'Bu otaq artıq doludur.' : 'Belə otaq tapılmadı.');

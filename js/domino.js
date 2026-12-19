@@ -1,5 +1,5 @@
 import * as E from './domino-engine.js';
-import { fit, layoutChain } from './domino-layout.js';
+import { fitLine, layoutChain } from './domino-layout.js';
 import * as Net from './online.js';
 
 const $ = s => document.querySelector(s);
@@ -7,6 +7,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const rand = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GAME = 'd101';
+const TURN_SEC = 25;
+const OPP_OF = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
 
 const store = {
   get name() { return localStorage.getItem('mo_name') || ''; },
@@ -15,15 +17,17 @@ const store = {
     let u = localStorage.getItem('mo_uid');
     if (!u) { u = Net.newCode() + Net.newCode(); localStorage.setItem('mo_uid', u); }
     return u;
-  }
+  },
+  get opt() { try { return { keep: 0, free: false, ...JSON.parse(localStorage.getItem('mo_d101_opt') || '{}') }; } catch (e) { return { keep: 0, free: false }; } },
+  set opt(v) { localStorage.setItem('mo_d101_opt', JSON.stringify(v)); }
 };
 
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
 let toastT;
-function toast(t, ms = 2800) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), ms); }
-function modal(html, onOpen) { $('#modalBox').innerHTML = html; $('#modal').classList.add('show'); onOpen && onOpen($('#modalBox')); }
-const closeModal = () => $('#modal').classList.remove('show');
-const say = t => { $('#msg').textContent = t; };
+function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), ms); }
+function modal(html, onOpen, cls = '') { const b = $('#modalBox'); b.className = 'box ' + cls; b.innerHTML = html; $('#modal').classList.add('show'); onOpen && onOpen(b); }
+const closeModal = () => { $('#modal').classList.remove('show'); clearInterval(modalIv); };
+let modalIv;
 
 let ac;
 function snd(f, t = 0.07, v = 0.12, type = 'triangle') {
@@ -34,10 +38,9 @@ function snd(f, t = 0.07, v = 0.12, type = 'triangle') {
     o.start(); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t); o.stop(ac.currentTime + t);
   } catch (e) { }
 }
-const clack = () => { snd(1400, 0.035, 0.16, 'square'); setTimeout(() => snd(900, 0.05, 0.1, 'square'), 25); };
+const clack = () => { snd(1500, 0.03, 0.15, 'square'); setTimeout(() => snd(950, 0.05, 0.09, 'square'), 22); };
 
 // ---------------- Daşın şəkli ----------------
-// xalların yeri (yarım kvadratın içində, faizlə)
 const P = { a: 22, m: 50, z: 78 };
 const PIPS = [
   [], [['m', 'm']], [['a', 'a'], ['z', 'z']], [['a', 'a'], ['m', 'm'], ['z', 'z']],
@@ -46,36 +49,49 @@ const PIPS = [
 ];
 const half = (v, cls) => `<i class="hf ${cls}">${PIPS[v].map(([x, y]) => `<b style="left:${P[x]}%;top:${P[y]}%"></b>`).join('')}</i>`;
 const tileInner = (top, bot) => half(top, 't') + half(bot, 'b');
-function tileEl(top, bot, cls = '') {
-  const e = document.createElement('span');
-  e.className = 'dt ' + cls; e.innerHTML = tileInner(top, bot);
-  return e;
-}
+function tileEl(top, bot, cls = '') { const e = document.createElement('span'); e.className = 'dt ' + cls; e.innerHTML = tileInner(top, bot); return e; }
+function backEl(cls = '') { const e = document.createElement('span'); e.className = 'dt back ' + cls; return e; }
 const tileHTML = (top, bot, cls = '') => `<span class="dt ${cls}">${tileInner(top, bot)}</span>`;
+function orient(t, first) {
+  const [a, b] = t;
+  if (first === 'left') return [a, b, -90];
+  if (first === 'right') return [b, a, -90];
+  if (first === 'top') return [a, b, 0];
+  return [b, a, 0];
+}
+const center = r => [r.left + r.width / 2, r.top + r.height / 2];
 
 // ---------------- Vəziyyət ----------------
 let C = null;
-
-function names(p) { return (C && C.names[p]) || (p === C.me ? 'Sən' : C.mode === 'cpu' ? 'Kompüter' : 'Rəqib'); }
+const names = p => (C && C.names[p]) || (p === C.me ? 'Sən' : C.mode === 'cpu' ? 'Kompüter' : 'Rəqib');
 
 function stopGame() {
   if (!C) return;
   C.alive = false;
+  clearInterval(C.tick);
   if (C.room) C.room.leave();
   C = null;
+  $('#bzPanel').classList.remove('show'); $('#chatPanel').classList.remove('show');
+  $('#fly').innerHTML = '';
+}
+
+function newCtx(extra) {
+  const c = { me: 0, names: ['', ''], g: null, q: Promise.resolve(), sel: null, alive: true, busy: false, lastPlay: -1, tk: null, chatSeen: [0, 0], ...extra };
+  c.tick = setInterval(() => tick(c), 250);
+  return c;
 }
 
 function startCpu() {
   stopGame();
-  C = { mode: 'cpu', me: 0, names: [store.name || 'Sən', 'Kompüter'], g: null, q: Promise.resolve(), sel: null, alive: true };
+  C = newCtx({ mode: 'cpu', names: [store.name || 'Sən', 'Kompüter'] });
   enterGame();
-  setState(E.newRound(null, rand), false);
+  setState(E.newRound(null, rand, store.opt));
 }
 
 function enterGame() {
   show('game');
   closeModal();
-  requestAnimationFrame(() => render());
+  $('#ava').classList.remove('turn');
 }
 
 function setState(ng, animate = true) {
@@ -86,44 +102,45 @@ function setState(ng, animate = true) {
 async function present(ctx, prev, ng, animate) {
   if (!ctx.alive) return;
   const L = ng.last;
-  render(animate ? L : null);
-  if (!L) return;
-  if (L.k === 'play') { clack(); await sleep(animate ? 260 : 0); }
-  if (L.k === 'draw' && animate) { snd(520, 0.05, 0.06); await sleep(L.p === ctx.me ? 120 : 380); }
-  if (L.k === 'new') {
-    if (L.r > 0) toast('Göyçə qaydası: birində 6-lıq daş yox idi, daşlar yenidən qarışdırıldı.', 3500);
-  }
+  if (L && (L.k === 'new' || !prev)) ctx.lastPlay = -1;
+  // növbə saatı: növbə dəyişəndə yenidən başlayır (bazardan götürəndə yox)
+  const resetT = !ctx.tk || !L || L.k !== 'draw' || ctx.tk.turn !== ng.turn;
+  if (resetT) ctx.tk = { turn: ng.turn, t0: Date.now() };
+  ctx.busy = true;
+  try {
+    if (animate && L && L.k === 'new') await shuffleDeal(ctx, ng);
+    else if (animate && prev && L && L.k === 'play' && ng.seq === prev.seq + 1) await flyPlay(ctx, ng, L);
+    else if (animate && prev && L && L.k === 'draw' && ng.seq === prev.seq + 1) await flyDraw(ctx, ng, L);
+    else if (L && L.k === 'play') { ctx.lastPlay = L.id; clack(); }
+  } finally { ctx.busy = false; }
+  if (!ctx.alive) return;
+  if (resetT) ctx.tk.t0 = Date.now(); // animasiya vaxtı saata düşmür
+  render();
+  if (L && L.k === 'new' && L.r > 0) toast('Göyçə qaydası: birində 6-lıq daş yox idi, daşlar yenidən qarışdırıldı.', 3200);
+  if (L && L.k === 'pass' && L.p !== ctx.me) toast(`${names(L.p)} keçdi: uyğun daşı yoxdur.`);
 }
 
 // ---------------- Göstərmə ----------------
-function render(L = null) {
+function render() {
   if (!C || !C.g) return;
   const g = C.g, me = C.me, op = 1 - me;
-  renderPlayers();
+  $('#scMe').textContent = g.sc[me]; $('#scOp').textContent = g.sc[op];
+  $('#rnd').textContent = `Raund ${g.rn}`;
   $('#bzN').textContent = g.bz.length;
-  $('#wins').textContent = `${g.wins[me]} : ${g.wins[op]}`;
-  $('#roundNo').textContent = `oyun ${g.rn}`;
-  // rəqibin əli (arxası üstə)
-  const oh = $('#oppHand'); const n = g.hands[op].length;
-  oh.innerHTML = Array.from({ length: n }, () => '<span class="dt back"></span>').join('');
-  renderChain(L);
-  renderHand(L);
-  renderButtons();
-}
-
-function renderPlayers() {
-  const g = C.g, me = C.me;
-  const set = (el, p) => {
-    el.classList.toggle('turn', g.turn === p && g.phase === 'move');
-    el.querySelector('.nm').textContent = names(p);
-    el.querySelector('.pts').textContent = g.sc[p];
-    const pend = el.querySelector('.pend');
-    if (g.sc[p] > 0) pend.textContent = p === me ? '' : `${g.hands[p].length} daş`;
-    else pend.textContent = (g.pend[p] ? `yazılmayıb: ${g.pend[p]} · ${g.tries[p]}/3` : 'hələ yazılmayıb') + (p === me ? '' : ` · ${g.hands[p].length} daş`);
-    const d = el.querySelector('.dot');
-    d.className = 'dot' + (C.mode === 'online' ? ' show' + (C.online && C.online[p] === false ? ' off' : '') : '');
-  };
-  set($('#pMe'), me); set($('#pOpp'), 1 - me);
+  const pl = [];
+  for (const p of [me, op]) if (g.sc[p] === 0 && g.pend[p] > 0) pl.push(`${p === me ? 'Sən' : esc(names(op))}: ${g.pend[p]} xal yazılmayıb (${g.tries[p]}/3)`);
+  if (g.carry > 0) pl.push(`Növbəti qalibə +${g.carry}`);
+  $('#pendLine').innerHTML = pl.join(' · ');
+  const on = names(op);
+  $('#oName').textContent = on;
+  $('#avaL').textContent = (on.trim()[0] || 'R').toUpperCase();
+  $('#oCnt').textContent = C.dealing ? 0 : g.hands[op].length;
+  const d = $('#oDot');
+  d.className = 'odot' + (C.mode === 'online' ? ' show' + (C.online && C.online[op] === false ? ' off' : '') : '');
+  renderChain();
+  renderHand();
+  renderTurn();
+  renderBazar();
 }
 
 function myLegal() {
@@ -132,56 +149,52 @@ function myLegal() {
   return E.legal(g);
 }
 
-// bir daş üçün fərqli yerlər (eyni rəqəmli uclarda biri kifayətdir)
 function optionsFor(id) {
   const g = C.g, L = myLegal().filter(m => m.id === id);
   if (L.length < 2) return L;
   const [EL, ER] = E.ends(g);
-  if (EL === ER) { // iki uc eynidir: qısa qola qoy
+  if (EL === ER) {
     const leftN = g.start, rightN = g.chain.length - 1 - g.start;
     return [L.find(m => m.end === (leftN <= rightN ? 'L' : 'R'))];
   }
   return L;
 }
 
-function orient(t, first) {
-  // first: zəncirin sol rəqəminin göründüyü tərəf. Qaytarır [yuxarı, aşağı, fırlanma]
-  const [a, b] = t;
-  if (first === 'left') return [a, b, -90];
-  if (first === 'right') return [b, a, -90];
-  if (first === 'top') return [a, b, 0];
-  return [b, a, 0];
+function chainIndexOfLast(g) {
+  if (C.lastPlay < 0) return -1;
+  const [a, b] = E.TILES[C.lastPlay];
+  return g.chain.findIndex(t => (t[0] === a && t[1] === b) || (t[0] === b && t[1] === a));
 }
 
-function renderChain(L) {
+function renderChain(hideIdx = -1) {
   const g = C.g, box = $('#chain');
   const W = box.clientWidth, H = box.clientHeight;
-  box.innerHTML = '';
-  if (!W || !H) return;
+  box.innerHTML = '<div class="watermark">ÇAYXANA</div>';
+  if (!W || !H || C.dealing) return;
   if (!g.chain.length) {
     if (g.phase === 'move') {
       const r = g.rn === 1 ? E.requiredDouble(g.hands) : null;
-      const hint = document.createElement('div');
-      hint.className = 'ghostLbl'; hint.style.left = '50%'; hint.style.top = '50%';
-      hint.textContent = r ? `${E.TILES[r.id][0]} qoşa ilə başlanır` : `${names(g.turn)} istədiyi daşla başlayır`;
-      box.appendChild(hint);
+      const h = document.createElement('div'); h.className = 'hintlbl';
+      h.textContent = r ? `${E.TILES[r.id][0]} qoşa ilə başlanır` : `${names(g.turn)} istədiyi daşla başlayır`;
+      box.appendChild(h);
     }
     return;
   }
-  const maxU = Math.min(46, W / 7);
-  const F = fit(g.chain, g.start, W, H, maxU);
+  const F = fitLine(g.chain, g.start, W, H, Math.min(28, Math.floor(W / 13)), 12);
   const u = F.u, bb = F.L.bbox;
-  const ox = (W - bb.w * u) / 2 - bb.x0 * u, oy = (H - bb.h * u) / 2 - bb.y0 * u;
+  const symW = 2 * Math.max(-bb.x0, bb.x1) * u;
+  const ox = symW <= W ? W / 2 : (W - bb.w * u) / 2 - bb.x0 * u;
+  const oy = (H - bb.h * u) / 2 - bb.y0 * u;
   C.view = { X: F.X, u, ox, oy };
+  const last = chainIndexOfLast(g);
   const frag = document.createDocumentFragment();
-  const lastIdx = L && L.k === 'play' ? (L.end === 'L' || g.chain.length === 1 ? 0 : g.chain.length - 1) : -1;
   F.L.tiles.forEach((r, i) => {
     const [top, bot, rot] = orient(g.chain[i], r.first);
-    const e = tileEl(top, bot, i === lastIdx ? 'new' + (L.p !== C.me ? ' lastop' : '') : '');
+    const e = tileEl(top, bot, (i === last ? 'last' : '') + (i === hideIdx ? ' hid' : ''));
+    e.dataset.i = i;
     place(e, r, rot);
     frag.appendChild(e);
   });
-  // seçilmiş daş üçün iki mümkün yer
   if (C.sel != null) {
     const opts = optionsFor(C.sel);
     const t = E.TILES[C.sel], dbl = t[0] === t[1];
@@ -190,18 +203,17 @@ function renderChain(L) {
     for (const m of opts) {
       const r = G[m.end];
       const ot = m.end === 'R' ? (t[0] === ER ? [t[0], t[1]] : [t[1], t[0]]) : (t[1] === EL ? [t[0], t[1]] : [t[1], t[0]]);
-      const first = r.cross ? 'top' : (m.end === 'R' ? r.inner : { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[r.inner]);
+      const first = r.cross ? 'top' : (m.end === 'R' ? r.inner : OPP_OF[r.inner]);
       const [top, bot, rot] = orient(ot, first);
       const e = tileEl(top, bot, 'ghost');
       place(e, r, rot);
       frag.appendChild(e);
-      // böyük toxunma sahəsi
       const hit = document.createElement('div');
       hit.className = 'ghostHit';
-      const pad = u * 0.6;
+      const pad = u * 0.7;
       Object.assign(hit.style, { left: (ox + r.x * u - pad) + 'px', top: (oy + r.y * u - pad) + 'px', width: (r.w * u + 2 * pad) + 'px', height: (r.h * u + 2 * pad) + 'px' });
       hit.dataset.end = m.end;
-      hit.onclick = ev => { ev.stopPropagation(); playMine({ id: C.sel, end: m.end }); };
+      hit.onclick = ev => { ev.stopPropagation(); const el = $(`#hand .dt[data-id="${C.sel}"]`); playMine({ id: C.sel, end: m.end }, el); };
       frag.appendChild(hit);
     }
   }
@@ -211,29 +223,30 @@ function renderChain(L) {
 function place(e, r, rot) {
   const v = C.view, u = v.u;
   const cx = v.ox + (r.x + r.w / 2) * u, cy = v.oy + (r.y + r.h / 2) * u;
-  const w = u, h = 2 * u;
-  Object.assign(e.style, { width: w + 'px', height: h + 'px', left: (cx - w / 2) + 'px', top: (cy - h / 2) + 'px', transform: rot ? `rotate(${rot}deg)` : '' });
+  Object.assign(e.style, { width: u + 'px', height: 2 * u + 'px', left: (cx - u / 2) + 'px', top: (cy - u) + 'px', transform: rot ? `rotate(${rot}deg)` : '' });
+  e.dataset.rot = rot;
 }
 
-function renderHand(L) {
-  const g = C.g, h = g.hands[C.me], box = $('#hand');
-  const W = box.clientWidth || 360;
-  const n = h.length;
+function handTileW(n) {
+  const W = ($('#hand').clientWidth || 360) - 20;
   const perRow = n <= 8 ? Math.max(n, 7) : Math.ceil(n / 2);
-  const gap = 6;
-  let w = Math.floor((W - gap * (perRow - 1)) / perRow);
-  w = Math.max(26, Math.min(w, 54, n > 8 ? Math.floor((window.innerHeight * 0.26 - 10) / 4) : 60));
+  let w = Math.floor((W - 6 * (perRow - 1)) / perRow);
+  return Math.max(24, Math.min(w, 50, n > 8 ? Math.floor((innerHeight * 0.24 - 10) / 4) : 50));
+}
+
+function renderHand(hideId = -1) {
+  const g = C.g, box = $('#hand');
+  box.innerHTML = '';
+  if (C.dealing) return;
+  const h = g.hands[C.me], w = handTileW(h.length);
   const legal = myLegal(), can = new Set(legal.map(m => m.id));
   const mine = g.phase === 'move' && g.turn === C.me;
-  // daşları rəqəmə görə düz
   const sorted = [...h].sort((a, b) => E.TILES[a][0] - E.TILES[b][0] || E.TILES[a][1] - E.TILES[b][1]);
-  box.innerHTML = '';
   for (const id of sorted) {
     const [a, b] = E.TILES[id];
-    let cls = '';
-    if (mine) cls = can.has(id) ? 'can' : 'dim';
+    let cls = mine && !C.busy ? (can.has(id) ? 'can' : 'dim') : '';
     if (C.sel === id) cls = 'sel';
-    if (L && L.k === 'draw' && L.p === C.me && L.id === id) cls += ' new';
+    if (id === hideId) cls += ' hid';
     const e = tileEl(a, b, cls);
     e.style.width = w + 'px'; e.style.height = 2 * w + 'px';
     e.dataset.id = id;
@@ -242,48 +255,192 @@ function renderHand(L) {
   }
 }
 
-function renderButtons() {
-  const g = C.g, mine = g.phase === 'move' && g.turn === C.me && !C.busy;
-  const draw = mine && E.canDraw(g), pass = mine && E.mustPass(g);
-  $('#btnDraw').hidden = !draw;
-  $('#btnPass').hidden = !pass;
-  $('#bazar').classList.toggle('go', draw);
+function renderTurn(text) {
+  const g = C.g, mine = g.phase === 'move' && g.turn === C.me;
+  const t = $('#turn');
+  t.classList.toggle('mine', !!mine && !C.dealing);
+  $('.opp').classList.toggle('oturn', g.phase === 'move' && g.turn !== C.me && !C.dealing);
+  let s = text;
+  if (!s) {
+    if (C.dealing) s = 'Daşlar qarışdırılır<i class="dots"></i>';
+    else if (g.phase !== 'move') s = g.mo ? 'Matç bitdi' : 'Raund bitdi';
+    else if (mine) {
+      if (C.sel != null) s = 'İki uca gedir: sarı yerə bas';
+      else if (!g.chain.length && g.rn === 1) s = `${E.TILES[E.requiredDouble(g.hands).id][0]} qoşanı qoy`;
+      else if (E.legal(g).length) s = 'Sənin növbəndir';
+      else if (E.canDraw(g)) s = 'Bazardan daş götür';
+      else s = 'Gediş yoxdur, keçirsən';
+    } else s = `<em>${esc(names(g.turn))}</em> fikirləşir<i class="dots"></i>`;
+  }
+  $('#turnTxt').innerHTML = s;
+}
+
+function renderBazar() {
+  const g = C.g, mine = g.phase === 'move' && g.turn === C.me && !C.busy && !C.dealing;
+  const can = mine && E.canDraw(g), forced = can && !E.legal(g).length;
+  $('#bazar').classList.toggle('go', can);
+  const panel = $('#bzPanel');
+  if (forced) C.bzOpen = true;
+  if (!can) C.bzOpen = false;
+  panel.classList.toggle('show', !!C.bzOpen);
+  if (!C.bzOpen) return;
+  const n = g.bz.length, keep = E.optOf(g).keep, left = E.bazarLeft(g);
+  $('#bzCnt').textContent = `${n} daş`;
+  $('#bzClose').hidden = forced;
+  $('#bzNote').textContent = keep ? `Son ${keep} daş həmişə bazarda qalır` : 'Bazardakı bütün daşları götürmək olar';
+  const grid = $('#bzGrid'); grid.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const e = backEl(i >= left ? 'keep' : '');
+    if (i < left) e.onclick = () => drawMine(i, e);
+    grid.appendChild(e);
+  }
+}
+
+// ---------------- Animasiyalar ----------------
+function flyTile(el, from, to, ms = 360) {
+  // from/to: {x, y, w, rot, s}
+  const fly = $('#fly');
+  Object.assign(el.style, { position: 'fixed', width: from.w + 'px', height: 2 * from.w + 'px', left: (from.x - from.w / 2) + 'px', top: (from.y - from.w) + 'px', transform: `rotate(${from.rot || 0}deg) scale(${from.s || 1})`, transitionDuration: ms + 'ms' });
+  fly.appendChild(el);
+  return new Promise(res => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      Object.assign(el.style, { left: (to.x - from.w / 2) + 'px', top: (to.y - from.w) + 'px', transform: `rotate(${to.rot || 0}deg) scale(${to.s || 1})` });
+      if (to.fade) el.style.opacity = '0';
+      setTimeout(() => { el.remove(); res(); }, ms + 20);
+    }));
+  });
+}
+
+async function flyPlay(ctx, ng, L) {
+  // yeni daşı gizli çək, sonra əldən (və ya rəqibdən) uçur
+  const src = L.p === ctx.me && ctx.flySrc ? ctx.flySrc : $('#ava').getBoundingClientRect();
+  ctx.flySrc = null;
+  ctx.lastPlay = L.id;
+  const idx = L.end === 'L' || ng.chain.length === 1 ? 0 : ng.chain.length - 1;
+  render();
+  renderChain(idx);
+  const tgt = $(`#chain .dt[data-i="${idx}"]`);
+  if (!tgt) { clack(); return; }
+  const u = ctx.view.u, rot = +tgt.dataset.rot || 0;
+  const [tx, ty] = center(tgt.getBoundingClientRect());
+  const [sx, sy] = center(src);
+  const el = document.createElement('span'); el.className = 'dt';
+  el.innerHTML = tgt.innerHTML;
+  const srcScale = L.p === ctx.me ? (src.width / u) : 0.7;
+  await flyTile(el, { x: sx, y: sy, w: u, rot: 0, s: srcScale }, { x: tx, y: ty, rot, s: 1 }, 340);
+  tgt.classList.remove('hid');
+  clack();
+}
+
+async function flyDraw(ctx, ng, L) {
+  const src = $('#bazar').getBoundingClientRect();
+  const [sx, sy] = center(src);
+  if (L.p === ctx.me) {
+    render(); renderHand(L.id);
+    const tgt = $(`#hand .dt[data-id="${L.id}"]`);
+    if (!tgt) return;
+    const r = tgt.getBoundingClientRect(), [tx, ty] = center(r);
+    const [a, b] = E.TILES[L.id];
+    snd(520, 0.05, 0.06);
+    await flyTile(tileEl(a, b), { x: sx, y: sy, w: r.width, s: 0.5 }, { x: tx, y: ty, s: 1 }, 320);
+    tgt.classList.remove('hid');
+  } else {
+    render();
+    const [tx, ty] = center($('#ava').getBoundingClientRect());
+    snd(520, 0.05, 0.05);
+    await flyTile(backEl(), { x: sx, y: sy, w: 18 }, { x: tx, y: ty, s: 0.8, fade: true }, 380);
+  }
+}
+
+async function shuffleDeal(ctx, ng) {
+  ctx.dealing = true;
+  closeModal();
+  render();
+  const fx = $('#fx'), tb = $('#table').getBoundingClientRect();
+  const W = tb.width, H = tb.height, w = 22;
+  fx.innerHTML = '';
+  const tiles = [];
+  for (let i = 0; i < 28; i++) {
+    const e = backEl();
+    Object.assign(e.style, { width: w + 'px', height: 2 * w + 'px', left: (W / 2 - w / 2) + 'px', top: (H / 2 - w) + 'px', transform: `rotate(${Math.floor(rand() * 360)}deg)` });
+    fx.appendChild(e); tiles.push(e);
+  }
+  const scatter = () => tiles.forEach(e => Object.assign(e.style, {
+    left: (10 + rand() * (W - 2 * w - 20)) + 'px', top: (10 + rand() * (H - 3 * w - 20)) + 'px', transform: `rotate(${Math.floor(rand() * 360)}deg)` }));
+  await sleep(40);
+  scatter(); snd(300, 0.25, 0.05, 'sawtooth'); await sleep(560);
+  if (!ctx.alive) return;
+  scatter(); snd(280, 0.25, 0.05, 'sawtooth'); await sleep(560);
+  if (!ctx.alive) return;
+  tiles.forEach((e, i) => Object.assign(e.style, { left: (W / 2 - w / 2 + (i % 7 - 3) * 2) + 'px', top: (H / 2 - w) + 'px', transform: `rotate(${i % 2 ? 90 : 0}deg)` }));
+  await sleep(450);
+  // paylama: hərəyə 7 daş, bir-bir
+  const hand = $('#hand').getBoundingClientRect(), ava = $('#ava').getBoundingClientRect();
+  const myTo = { x: hand.left + hand.width / 2 - tb.left, y: hand.top + hand.height / 2 - tb.top };
+  const opTo = { x: ava.left + ava.width / 2 - tb.left, y: ava.top + ava.height / 2 - tb.top };
+  for (let k = 0; k < 14 && ctx.alive; k++) {
+    const e = tiles.pop(), mine = (k % 2 === 0) === (ng.turn === ctx.me);
+    const to = mine ? myTo : opTo;
+    Object.assign(e.style, { left: (to.x - w / 2 + (mine ? ((k >> 1) - 3) * 30 : 0)) + 'px', top: (to.y - w) + 'px', transform: 'rotate(0deg)', opacity: mine ? '1' : '0' });
+    snd(900 + k * 20, 0.02, 0.04);
+    await sleep(85);
+  }
+  await sleep(350);
+  fx.innerHTML = '';
+  ctx.dealing = false;
+}
+
+// ---------------- Saat ----------------
+function tick(ctx) {
+  if (!ctx.alive || !ctx.g || !ctx.tk) return;
+  const g = ctx.g;
+  const on = g.phase === 'move' && !ctx.dealing;
+  const left = on ? Math.max(0, TURN_SEC - (Date.now() - ctx.tk.t0) / 1000) : 0;
+  const mine = on && g.turn === ctx.me;
+  const tm = $('#timer');
+  tm.textContent = on && !(ctx.mode === 'cpu' && !mine) ? `${Math.ceil(left)} san` : '';
+  tm.classList.toggle('low', on && left <= 5);
+  $('#tprog').style.width = mine ? (100 * left / TURN_SEC) + '%' : '0';
+  $('#ava .ring').style.setProperty('--p', on && !mine ? (100 * left / TURN_SEC).toFixed(1) : 0);
+  if (!on || ctx.busy) return;
+  if (mine && left <= 0 && !ctx.autoBusy) autoMove(ctx, true);
+  // rəqib bağlantını itiribsə və vaxtı çoxdan bitibsə, onun yerinə avtomatik gediş
+  if (!mine && ctx.mode === 'online' && ctx.online && ctx.online[1 - ctx.me] === false &&
+      (Date.now() - ctx.tk.t0) / 1000 > TURN_SEC + 10 && !ctx.autoBusy) autoMove(ctx, false);
+}
+
+function autoMove(ctx, mine) {
+  const g = ctx.g;
+  ctx.autoBusy = true; setTimeout(() => { ctx.autoBusy = false; }, 600);
+  if (mine) toast('Vaxt bitdi, gediş avtomatik edildi.');
+  ctx.bzOpen = false; ctx.sel = null;
+  const m = E.aiMove(g);
+  if (m) { if (mine) ctx.flySrc = ($(`#hand .dt[data-id="${m.id}"]`) || $('#hand')).getBoundingClientRect(); act(ctx, E.play(g, m)); }
+  else if (E.canDraw(g)) act(ctx, E.draw(g, Math.floor(rand() * E.bazarLeft(g))));
+  else if (E.mustPass(g)) act(ctx, E.pass(g));
 }
 
 // ---------------- Növbə ----------------
 async function after(ctx) {
   const g = ctx.g;
+  render();
   if (g.phase === 'over') return roundOver(ctx);
   if (ctx.mode === 'cpu' && g.turn === 1) return cpuAct(ctx, g);
-  if (g.turn !== ctx.me) {
-    say(`${names(g.turn)} ${ctx.mode === 'cpu' ? 'fikirləşir' : 'oynayır'}…`);
-    return;
+  if (g.turn !== ctx.me) return;
+  if (E.mustPass(g)) {
+    await sleep(1100);
+    if (ctx.alive && ctx.g === g && !ctx.busy) { toast('Uyğun daşın yoxdur, bazar da bağlıdır: keçdin.'); act(ctx, E.pass(g)); }
   }
-  // mənim növbəm
-  const L = E.legal(g);
-  if (!g.chain.length) {
-    if (g.rn === 1) {
-      const r = E.requiredDouble(g.hands), v = E.TILES[r.id][0];
-      say(v === 1 ? 'Səndə 1 qoşa var, onunla başla.' : `1 qoşa heç kimdə yoxdur. ${v} qoşa ilə başla.`);
-    } else say('Sən başlayırsan: istədiyin daşı qoy.');
-    return;
-  }
-  if (L.length) {
-    const lp = g.last;
-    const pre = lp && lp.k === 'pass' && lp.p !== ctx.me ? `${names(lp.p)} keçdi. ` : '';
-    say(pre + 'Sənin növbən: işıqlanan daşa bas.');
-  } else if (g.bz.length) say('Uyğun daşın yoxdur, bazardan götür.');
-  else say('Uyğun daş yoxdur, bazar da boşdur. «Keç» düyməsinə bas.');
 }
 
 async function cpuAct(ctx, g) {
-  say('Kompüter fikirləşir…');
   const m = E.aiMove(g);
-  await sleep(m ? (g.chain.length ? 750 : 900) : E.canDraw(g) ? 420 : 900);
+  await sleep(m ? 700 + rand() * 600 : E.canDraw(g) ? 450 : 900);
   if (!ctx.alive || ctx.g !== g) return;
   if (m) act(ctx, E.play(g, m));
-  else if (E.canDraw(g)) { say('Kompüter bazardan götürür…'); act(ctx, E.draw(g)); }
-  else { toast('Kompüterin gedişi yoxdur, keçdi.'); act(ctx, E.pass(g)); }
+  else if (E.canDraw(g)) act(ctx, E.draw(g, Math.floor(rand() * E.bazarLeft(g))));
+  else act(ctx, E.pass(g));
+  if (rand() < 0.04 && m) setTimeout(() => ctx.alive && bubble('opp', ['🤔', '😎', '😄', 'Uğurlar!'][Math.floor(rand() * 4)]), 900);
 }
 
 function act(ctx, ng) {
@@ -293,7 +450,7 @@ function act(ctx, ng) {
 
 // ---------------- Toxunuşlar ----------------
 function tapTile(id, el) {
-  if (!C || C.busy) return;
+  if (!C || C.busy || C.dealing) return;
   const g = C.g;
   if (g.phase !== 'move') return;
   if (g.turn !== C.me) { toast('Rəqibin növbəsidir, gözlə.'); return; }
@@ -305,117 +462,173 @@ function tapTile(id, el) {
     else toast(EL === ER ? `Bu daş ${EL} ucuna uyğun gəlmir.` : `Bu daş uclara (${EL} və ${ER}) uyğun gəlmir.`);
     return;
   }
-  if (opts.length === 1) { playMine(opts[0]); return; }
+  if (opts.length === 1) { playMine(opts[0], el); return; }
   C.sel = C.sel === id ? null : id;
   snd(700, 0.03, 0.05);
-  if (C.sel != null) say('Bu daş iki uca da gedir. Sarı yerə bas.');
-  else after(C);
-  renderChain(null); renderHand(null);
+  renderChain(); renderHand(); renderTurn();
 }
 
-function playMine(m) {
+function playMine(m, el) {
   if (!C || C.busy) return;
   const g = C.g;
   if (!E.legal(g).some(x => x.id === m.id && x.end === m.end)) return;
-  C.sel = null;
+  C.flySrc = (el || $('#hand')).getBoundingClientRect();
+  C.sel = null; C.bzOpen = false;
   act(C, E.play(g, m));
 }
 
-function drawMine() {
-  if (!C || C.busy) return;
+function drawMine(i) {
+  if (!C || C.busy || C.dealing) return;
   const g = C.g;
-  if (g.turn !== C.me) return;
+  if (g.turn !== C.me || g.phase !== 'move') return;
   if (!E.canDraw(g)) { if (E.legal(g).length) toast('Oynaya biləcəyin daş var, bazardan götürmək olmaz.'); return; }
-  act(C, E.draw(g));
+  if (i == null) { C.bzOpen = true; renderBazar(); return; }
+  const ng = E.draw(g, i);
+  // sərbəst bazarda bir daş götürəndən sonra pəncərə bağlanır
+  if (E.legal(ng).length) C.bzOpen = false;
+  act(C, ng);
 }
 
-function passMine() {
-  if (!C || C.busy) return;
-  const g = C.g;
-  if (g.turn !== C.me || !E.mustPass(g)) return;
-  act(C, E.pass(g));
-}
-
-// ---------------- Oyunun sonu ----------------
+// ---------------- Raund sonu ----------------
 function roundOver(ctx) {
   const g = ctx.g, me = ctx.me, op = 1 - me, R = E.parseRes(g.res);
+  const L = g.last;
+  C.bzOpen = false; renderBazar();
+  if (L && L.k === 'quit') {
+    const iQuit = L.p === me;
+    modal(`<h3>${iQuit ? 'Masadan çıxdın' : esc(names(L.p)) + ' masadan çıxdı'}</h3>
+      <p>${iQuit ? 'Oyun məğlubiyyət sayıldı.' : 'Qələbə sənindir!'}</p>
+      <div class="rsc"><div><small>${esc(names(me))}</small><b>${g.wins[me]}</b><em>qələbə</em></div><div><small>${esc(names(op))}</small><b>${g.wins[op]}</b><em>qələbə</em></div></div>
+      <button class="btn gold" id="toMenu">Menyuya qayıt</button>`, b => {
+      b.querySelector('#toMenu').onclick = () => { closeModal(); stopGame(); setUrlCode(null); show('setup'); };
+    }, 'rbox');
+    return;
+  }
   const h = [E.handSum(g.hands[0]), E.handSum(g.hands[1])];
-  const w = g.winner, wn = w === 2 ? '' : names(w), iWon = w === me;
+  const w = g.winner, iWon = w === me;
   snd(iWon ? 660 : w === 2 ? 440 : 230, 0.35, 0.14);
-  let title, lines = [];
+  let title, gain = '', notes = [];
   if (R.kind === 't') {
-    title = 'Oyun bağlı gəldi';
-    lines.push(`Hər iki tərəfdə ${h[0]} xal qaldı.`);
-    lines.push(`Bu ${h[0]} xal növbəti oyunun qalibinə yazılacaq (yığılan cəmi: ${g.carry}).`);
+    title = 'Oyun bağlı gəldi, bərabər';
+    notes.push(`Hər iki tərəfdə ${h[0]} xal qaldı. Bu xal növbəti raundun qalibinə yazılacaq (cəmi ${g.carry}).`);
   } else {
-    title = iWon ? 'Bu oyunu sən uddun!' : `${esc(wn)} uddu`;
+    title = iWon ? 'Sən raundu uddun!' : `${esc(names(w))} raundu uddu!`;
     const pts = h[1 - w], carry = R.total - pts;
-    if (R.kind === 'd') lines.push(`${iWon ? 'Daşlarını bitirdin' : esc(wn) + ' daşlarını bitirdi'}. ${iWon ? 'Rəqibin' : 'Sənin'} əlində ${pts} xal qaldı.`);
-    else lines.push(`Oyun bağlı gəldi. Sənin əlində ${h[me]}, ${esc(names(op))} əlində ${h[op]} xal qaldı. Az sayı olan qazanır.`);
-    if (carry > 0) lines.push(`Əvvəlki bərabər oyundan +${carry} xal da əlavə olundu.`);
-    if (R.code === 'A') lines.push(`<b>+${R.total}</b> xal yazıldı.`);
-    if (R.code === 'O') lines.push(`<b>${R.total}</b> xal: 13-ü keçdi, hesab açıldı.`);
-    if (R.code === 'P') lines.push(`${R.total} xal hələ yazılmır, ilk yazı ən az 13 olmalıdır. Yığılan: ${g.pend[w]}, cəhd ${g.tries[w]}/3.`);
-    if (R.code === 'R') lines.push('3 cəhddə 13 xal yığılmadı, yığılan xallar sıfırlandı.');
+    const loserTiles = g.hands[1 - w].map(id => tileHTML(E.TILES[id][0], E.TILES[id][1])).join('');
+    gain = `<div class="gain">${loserTiles ? `<span class="rhand">${loserTiles}</span>` : ''}<span>→ +${R.total}</span></div>`;
+    if (R.kind === 'b') notes.push(`Oyun bağlı gəldi: sənin əlində ${h[me]}, ${esc(names(op))} əlində ${h[op]} xal. Az sayı olan qazandı.`);
+    if (carry > 0) notes.push(`+${carry} əvvəlki bərabər raunddan gəldi.`);
+    if (R.code === 'O') notes.push('13-ü keçdi, hesab açıldı.');
+    if (R.code === 'P') notes.push(`İlk yazı ən az 13 olmalıdır: ${g.pend[w]} xal gözləyir, cəhd ${g.tries[w]}/3.`);
+    if (R.code === 'R') notes.push('3 cəhddə 13 yığılmadı, xallar sıfırlandı.');
   }
-  let matchLine = '';
+  let mo = '';
   if (g.mo) {
-    const dry = g.sc[1 - w] === 0;
-    title = iWon ? 'Əhsən, matçı uddun!' : `${esc(wn)} matçı uddu`;
-    matchLine = `<p><b>${esc(wn)} ${g.sc[w]} xalla 101-ə çatdı.</b></p>` +
-      (dry ? '<p><b>Quru məğlubiyyət!</b> Rəqib heç xal yaza bilmədi, bu qələbə 2 sayılır.</p>' : '');
+    title = iWon ? 'Əhsən, matçı uddun!' : `${esc(names(w))} matçı uddu`;
+    if (g.sc[1 - w] === 0) notes.push('<b>Quru məğlubiyyət:</b> rəqib heç xal yaza bilmədi, bu qələbə 2 sayılır.');
+    mo = `<p class="rnote">Matçlar: ${esc(names(me))} ${g.wins[me]} : ${g.wins[op]} ${esc(names(op))}</p>`;
   }
-  const row = p => `<tr><td>${esc(names(p))}${g.sc[p] === 0 && g.pend[p] ? `<small>yazılmayıb: ${g.pend[p]} · ${g.tries[p]}/3</small>` : ''}</td><td>${g.sc[p]}</td></tr>`;
-  const handRow = p => `<div class="rlbl">${esc(names(p))}: ${h[p]} xal</div><div class="rhand">${g.hands[p].map(id => tileHTML(E.TILES[id][0], E.TILES[id][1])).join('')}</div>`;
-  modal(`<h3>${title}</h3>
-    <div class="res">${lines.map(l => `<p>${l}</p>`).join('')}</div>
-    ${g.hands[op].length ? handRow(op) : ''}${g.hands[me].length ? handRow(me) : ''}
-    ${matchLine}
-    <table class="sct">${row(me)}${row(op)}</table>
-    ${g.mo ? `<p>Matçlar: ${g.wins[me]} : ${g.wins[op]}</p>` : ''}
-    <button class="btn gold" id="again">${g.mo ? 'Yeni matç' : 'Növbəti oyun'}</button>
-    <button class="btn plain" id="toMenu">Menyuya qayıt</button>`, b => {
+  const sub = p => g.sc[p] === 0 && g.pend[p] ? `<em>yazılmayıb ${g.pend[p]} · ${g.tries[p]}/3</em>` : '';
+  modal(`<div class="rava">${esc(((w === 2 ? '=' : names(w)).trim()[0] || '?').toUpperCase())}</div>
+    <h3>${title}</h3>${gain}
+    ${notes.map(n => `<p class="rnote">${n}</p>`).join('')}
+    <div class="rsc"><div><small>${esc(names(me))}</small><b>${g.sc[me]}</b>${sub(me)}</div><div><small>${esc(names(op))}</small><b>${g.sc[op]}</b>${sub(op)}</div></div>
+    ${mo}
+    <button class="btn gold" id="again">${g.mo ? 'Yeni matç' : 'Davam · <span id="cd">5</span>'}</button>
+    ${g.mo ? '<button class="btn plain" id="toMenu">Menyuya qayıt</button>' : ''}`, b => {
     b.querySelector('#again').onclick = () => nextRound(ctx);
-    b.querySelector('#toMenu').onclick = () => { closeModal(); stopGame(); setUrlCode(null); show('mode'); };
-  });
-  say(g.mo ? 'Matç bitdi.' : 'Oyun bitdi.');
+    const tm = b.querySelector('#toMenu');
+    if (tm) tm.onclick = () => { closeModal(); stopGame(); setUrlCode(null); show('setup'); };
+    if (!g.mo) {
+      let n = 5;
+      clearInterval(modalIv);
+      modalIv = setInterval(() => {
+        n--; const cd = b.querySelector('#cd'); if (cd) cd.textContent = Math.max(n, 0);
+        if (n <= 0) { clearInterval(modalIv); if (ctx.alive && ctx.g === g) nextRound(ctx); }
+      }, 1000);
+    }
+  }, 'rbox');
 }
 
 async function nextRound(ctx) {
   if (!ctx.alive) return;
   const g = ctx.g;
-  if (g.phase !== 'over') { closeModal(); return; } // dost artıq başladıb
-  const ng = E.newRound(g, rand);
   closeModal();
+  if (g.phase !== 'over') return;
+  const ng = E.newRound(g, rand);
   if (ctx.mode === 'online') {
-    // əvvəl bazaya yazılır, sonra dinləyici vəziyyəti gətirir (eyni anda basılsa biri qalib gəlir)
     const ok = await ctx.room.push(ng);
-    if (!ok) { await sleep(1200); if (ctx.alive && ctx.g.seq <= g.seq) say('Yeni oyun başladılmadı, interneti yoxla.'); }
+    if (!ok) { await sleep(1500); if (ctx.alive && ctx.g.seq <= g.seq) toast('Yeni raund başlamadı, interneti yoxla.'); }
     return;
   }
-  setState(ng, false);
+  setState(ng);
 }
 
 function exitGame() {
-  modal(`<h3>Oyundan çıxırsan?</h3><p>${C && C.mode === 'online' ? 'Otaq linki ilə sonra yenidən qayıda bilərsən.' : 'Bu oyun yadda qalmayacaq.'}</p>
-    <button class="btn gold" id="yes">Bəli, çıx</button><button class="btn plain" id="no">Oyuna qal</button>`, b => {
-    b.querySelector('#yes').onclick = () => { closeModal(); stopGame(); setUrlCode(null); show('mode'); };
+  const live = C && C.mode === 'online' && C.g && !(C.g.phase === 'over' && C.g.mo);
+  modal(`<h3>Masadan çıxırsan?</h3><p>${live ? 'Oyun məğlubiyyət sayılır.' : C && C.mode === 'cpu' ? 'Bu oyun yadda qalmayacaq.' : 'Otaqdan çıxırsan.'}</p>
+    <button class="btn gold" id="no">Masada qal</button><button class="btn red" id="yes">Çıx</button>`, b => {
+    b.querySelector('#yes').onclick = async () => {
+      closeModal();
+      if (live) { const fg = E.forfeit(C.g, C.me); await C.room.push(fg); }
+      stopGame(); setUrlCode(null); show('setup');
+    };
     b.querySelector('#no').onclick = closeModal;
-  });
+  }, 'rbox');
 }
 
+// ---------------- Söhbət ----------------
+const EMOJI = ['👍', '😮', '😢', '😎', '👏', '🔥', '🤔', '😤', '😂', '❤️', '🤝', '🤣', '🙏', '💪', '🫡', '🥳'];
+const PHRASES = ['Salam!', 'Uğurlar!', 'Sağ ol!', 'Yaxşı oyun idi!', 'Bir oyun da?', 'Tez ol 🙂'];
+const bubT = {};
+function bubble(who, text) {
+  const e = $(who === 'me' ? '#myBub' : '#oppBub');
+  e.textContent = text;
+  e.classList.toggle('big', /^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*$/u.test(text));
+  e.classList.add('show');
+  clearTimeout(bubT[who]); bubT[who] = setTimeout(() => e.classList.remove('show'), 3000);
+  if (who !== 'me') snd(880, 0.06, 0.06);
+}
+async function sendChat(text) {
+  text = String(text || '').trim().slice(0, 40);
+  if (!text || !C) return;
+  $('#chatPanel').classList.remove('show');
+  bubble('me', text);
+  if (C.mode === 'online') {
+    const ok = await C.room.chat(text);
+    if (!ok && !C.chatWarned) { C.chatWarned = true; toast('Söhbət hələ işləmir: Firebase qaydaları yenilənməlidir.', 3500); }
+  } else {
+    const ctx = C;
+    const reply = { 'Salam!': 'Salam!', 'Uğurlar!': 'Sağ ol, sənə də!', 'Sağ ol!': '👍', 'Yaxşı oyun idi!': 'Sağ ol!', 'Bir oyun da?': 'Gəl!' }[text]
+      || (rand() < 0.6 ? EMOJI[Math.floor(rand() * EMOJI.length)] : null);
+    if (reply) setTimeout(() => ctx.alive && bubble('opp', reply), 1200 + rand() * 800);
+  }
+}
+function buildChat() {
+  $('#emoGrid').innerHTML = EMOJI.map(e => `<button type="button">${e}</button>`).join('');
+  $('#qpGrid').innerHTML = PHRASES.map(p => `<button type="button">${p}</button>`).join('');
+  $('#emoGrid').onclick = e => { const b = e.target.closest('button'); if (b) sendChat(b.textContent); };
+  $('#qpGrid').onclick = e => { const b = e.target.closest('button'); if (b) sendChat(b.textContent); };
+  $('#chatForm').onsubmit = e => { e.preventDefault(); const i = $('#chatIn'); sendChat(i.value); i.value = ''; i.blur(); };
+  $('#btnChat').onclick = () => { C && (C.bzOpen = false, renderBazar()); $('#chatPanel').classList.toggle('show'); };
+  $('#chatClose').onclick = () => $('#chatPanel').classList.remove('show');
+}
+
+// ---------------- Qaydalar və ad ----------------
 function rules() {
   modal(`<h3>Domino 101 qaydaları</h3><ul>
     <li>28 daş var. Hər oyunçuya 7 daş paylanır, qalan 14 daş bazarda qalır.</li>
-    <li>Matçın ilk oyunu <b>1 qoşa</b> ilə başlanır. 1 qoşa heç kimdə yoxdursa, növbəti qoşa (2 qoşa, 3 qoşa…) ilə.</li>
-    <li>Sonrakı oyunları əvvəlki oyunun qalibi istədiyi daşla başlayır.</li>
-    <li>Daş masadakı uclardan birinə eyni rəqəmlə qoyulur. Uyğun daş yoxdursa, bazardan götürülür. Bazar bitibsə, növbə keçir.</li>
+    <li>Matçın ilk raundu <b>1 qoşa</b> ilə başlanır. 1 qoşa heç kimdə yoxdursa, növbəti qoşa (2 qoşa, 3 qoşa…) ilə.</li>
+    <li>Sonrakı raundları əvvəlki raundun qalibi istədiyi daşla başlayır.</li>
+    <li>Daş uclardan birinə eyni rəqəmlə qoyulur. Uyğun daş yoxdursa, bazardan götürülür. Bazar bitibsə, növbə keçir.</li>
+    <li>Hər gediş üçün 25 saniyə var. Vaxt bitsə, gediş avtomatik edilir.</li>
     <li>Daşlarını birinci bitirən rəqibin əlində qalan xalları alır.</li>
     <li><b>İlk yazı ən az 13 xal</b> olmalıdır. 3 cəhddə 13 yığılmasa, yığılan xallar sıfırlanır.</li>
     <li><b>Bağlı oyun:</b> heç kəsin gedişi qalmayanda əllərdəki xallar sayılır. Az sayı olan tərəf çox sayı olanın xalını alır.</li>
-    <li>Saylar bərabərdirsə, bu xal növbəti oyunun qalibinə yazılır. Bu xal 13-dən çoxdursa, qalibin özünün 13 yığması lazım deyil.</li>
+    <li>Saylar bərabərdirsə, bu xal növbəti raundun qalibinə yazılır. Bu xal 13-dən çoxdursa, qalibin özünün 13 yığması lazım deyil.</li>
     <li><b>Göyçə qaydası:</b> paylananda oyunçulardan birində heç bir 6-lıq daş yoxdursa, daşlar yenidən qarışdırılır.</li>
     <li>101 xala ilk çatan matçı udur. Rəqib heç xal yaza bilməyibsə, bu <b>quru məğlubiyyət</b>dir və qələbə 2 sayılır.</li>
+    <li>Onlayn oyunda masadan çıxmaq məğlubiyyət sayılır.</li>
   </ul><button class="btn gold" id="rOk">Aydındır</button>`, b => b.querySelector('#rOk').onclick = closeModal);
 }
 
@@ -430,7 +643,7 @@ function askName(title = 'Adın nədir?') {
     });
   });
 }
-function renderName() { $('#nameBtn').textContent = store.name ? `Adın: ${store.name} ✎` : 'Adını yaz ✎'; }
+function renderName() { $('#nameBtn').textContent = store.name ? `${store.name} ✎` : 'Adını yaz ✎'; }
 
 // ---------------- Onlayn ----------------
 function needConfig() {
@@ -443,22 +656,22 @@ async function createOnline() {
   const name = store.name || await askName();
   stopGame();
   $('#btnOnline').disabled = true;
-  try { openRoom(await Net.Room.create(GAME, store.uid, name)); }
+  try { openRoom(await Net.Room.create(E.nameFromOpt(store.opt), store.uid, name)); }
   catch (e) { console.error(e); toast('Otaq yaradılmadı. İnterneti yoxla.'); }
   finally { $('#btnOnline').disabled = false; }
 }
 
 async function joinOnline(code) {
-  if (!Net.configured()) { show('mode'); return needConfig(); }
+  if (!Net.configured()) { show('setup'); return needConfig(); }
   const name = store.name || await askName('Oyuna qoşulmaq üçün adını yaz');
   show('room'); $('#roomCode').textContent = code; $('#shareBox').hidden = true; $('#roomLink').hidden = true;
   $('#roomInfo').textContent = 'Otağa qoşulur…'; $('#roomStatus').innerHTML = '<span class="spin"></span> Bir az gözlə…';
   try {
     const res = await Net.Room.join(code, store.uid, name, GAME);
     if (res.error === 'oyun') { location.replace('index.html' + location.search); return; }
-    if (res.error) { show('mode'); setUrlCode(null); return toast(res.error === 'dolu' ? 'Bu otaq artıq doludur.' : 'Belə otaq tapılmadı.'); }
+    if (res.error) { show('setup'); setUrlCode(null); return toast(res.error === 'dolu' ? 'Bu otaq artıq doludur.' : 'Belə otaq tapılmadı.'); }
     openRoom(res.room);
-  } catch (e) { console.error(e); show('mode'); toast('Qoşulmaq alınmadı. İnterneti yoxla.'); }
+  } catch (e) { console.error(e); show('setup'); toast('Qoşulmaq alınmadı. İnterneti yoxla.'); }
 }
 
 function setUrlCode(code) {
@@ -471,7 +684,7 @@ const roomLink = code => location.origin + location.pathname + '?otaq=' + code;
 function openRoom(room) {
   stopGame();
   room.packer = E.pack;
-  C = { mode: 'online', me: room.me, room, names: ['', ''], online: [true, true], g: null, q: Promise.resolve(), sel: null, alive: true, entered: false };
+  C = newCtx({ mode: 'online', me: room.me, room, online: [true, true], entered: false, opt: null });
   const ctx = C, link = roomLink(room.code);
   setUrlCode(room.code);
   show('room');
@@ -480,60 +693,71 @@ function openRoom(room) {
   $('#shareBox').hidden = room.me !== 0;
   $('#roomInfo').textContent = room.me === 0 ? 'Dostun bu linki açsın:' : 'Otağa qoşuldun.';
   $('#roomStatus').innerHTML = room.me === 0 ? '<span class="spin"></span> Dostun qoşulması gözlənilir…' : '<span class="spin"></span> Oyun başlayır…';
-  const text = `Gəl domino 101 oynayaq! 🁫 Otaq: ${room.code}\n${link}`;
+  const text = `Gəl domino 101 oynayaq! Otaq: ${room.code}\n${link}`;
   $('#btnWa').onclick = () => { location.href = 'https://wa.me/?text=' + encodeURIComponent(text); };
   $('#btnShare').hidden = !navigator.share;
   $('#btnShare').onclick = () => navigator.share({ title: 'Domino 101', text: `Gəl domino 101 oynayaq! Otaq: ${room.code}`, url: link }).catch(() => {});
   $('#btnCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link kopyalandı'); } catch (e) { toast('Linki əl ilə seçib kopyala'); } };
-  $('#btnRoomBack').onclick = () => { stopGame(); setUrlCode(null); show('mode'); };
+  $('#btnRoomBack').onclick = () => { stopGame(); setUrlCode(null); show('setup'); };
 
   room.listen(v => {
     if (!ctx.alive || !v) return;
     const p = v.p || {};
+    const opt = E.optFromName(v.g);
     ctx.names = [p[0] ? p[0].n : '', p[1] ? p[1].n : ''];
     ctx.online = [!!(p[0] && p[0].on), !!(p[1] && p[1].on)];
     if (!v.s && room.me === 0 && p[1] && !ctx.starting) {
       ctx.starting = true;
-      const g = E.newRound(null, rand); g.seq = 1;
+      const g = E.newRound(null, rand, opt); g.seq = 1;
       room.push(g);
       return;
+    }
+    // söhbət
+    const op = 1 - ctx.me, c = v.c && v.c[op];
+    if (c && c.t !== ctx.chatSeen[op]) {
+      const fresh = ctx.chatSeen[op] !== 0 || Date.now() - c.t < 15000;
+      ctx.chatSeen[op] = c.t;
+      if (fresh && ctx.entered) bubble('opp', c.m);
     }
     if (v.s) {
       const s = E.unpack(v.s);
       if (!s) return;
+      s.opt = opt;
       const same = ctx.g && JSON.stringify(E.pack(ctx.g)) === JSON.stringify(E.pack(s));
       if (!ctx.entered) {
         ctx.entered = true; enterGame();
-        setState(s, false);
+        setState(s, s.seq <= 1);
       } else if (!ctx.g || s.seq > ctx.g.seq || (s.seq === ctx.g.seq && !same)) {
         if (ctx.g && ctx.g.phase === 'over' && s.phase !== 'over') closeModal();
-        setState(s, s.last && s.last.k !== 'new');
+        setState(s, true);
       }
-      renderPlayers();
-      const op = 1 - ctx.me;
-      if (ctx.entered && !ctx.online[op] && p[op]) say(`${names(op)} bağlantını itirdi. Gözləyək…`);
+      if (!ctx.busy) render();
     }
   });
 }
 
 // ---------------- Başlanğıc ----------------
 function boot() {
-  const lt = $('#logoTile'); lt.innerHTML = tileInner(1, 1);
+  const o = store.opt;
+  $('#optKeep').checked = !!o.keep; $('#optFree').checked = !!o.free;
+  const saveOpt = () => { store.opt = { keep: $('#optKeep').checked ? 2 : 0, free: $('#optFree').checked }; };
+  $('#optKeep').onchange = saveOpt; $('#optFree').onchange = saveOpt;
+  document.querySelectorAll('[data-soon]').forEach(b => b.onclick = () => toast(`${b.dataset.soon} tezliklə gəlir`));
   $('#btnCpu').onclick = startCpu;
   $('#btnOnline').onclick = createOnline;
   $('#btnRules').onclick = rules;
   $('#nameBtn').onclick = () => askName('Adını dəyiş');
   renderName();
+  buildChat();
   $('#btnExit').onclick = exitGame;
-  $('#btnDraw').onclick = drawMine;
-  $('#bazar').onclick = drawMine;
-  $('#btnPass').onclick = passMine;
-  $('#table').onclick = () => { if (C && C.sel != null) { C.sel = null; after(C); renderChain(null); renderHand(null); } };
-  $('#modal').onclick = e => { if (e.target.id === 'modal' && !$('#modalBox #again') && !$('#modalBox #nmOk')) closeModal(); };
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => C && C.g && render(), 120); });
+  $('#bazar').onclick = () => drawMine(null);
+  $('#bzClose').onclick = () => { if (C) { C.bzOpen = false; renderBazar(); } };
+  $('#table').onclick = () => { if (C && C.sel != null) { C.sel = null; renderChain(); renderHand(); renderTurn(); } };
+  $('#modal').onclick = e => { if (e.target.id === 'modal' && !$('#modalBox #again') && !$('#modalBox #nmOk') && !$('#modalBox #toMenu')) closeModal(); };
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => C && C.g && !C.busy && render(), 120); });
   const code = (new URLSearchParams(location.search).get('otaq') || '').toUpperCase();
   if (Net.validCode(code)) joinOnline(code);
-  else show('mode');
+  else show('setup');
 }
 boot();
 

@@ -16,7 +16,8 @@ export const idOf = (a, b) => TILES.findIndex(t => t[0] === Math.min(a, b) && t[
 export function clone(g) {
   return {
     ...g, chain: g.chain.map(t => [...t]), hands: g.hands.map(h => [...h]), bz: [...g.bz],
-    sc: [...g.sc], pend: [...g.pend], tries: [...g.tries], wins: [...g.wins], last: g.last ? { ...g.last } : null
+    sc: [...g.sc], pend: [...g.pend], tries: [...g.tries], wins: [...g.wins], last: g.last ? { ...g.last } : null,
+    opt: g.opt ? { ...g.opt } : undefined
   };
 }
 
@@ -51,8 +52,14 @@ export function legal(g, p = g.turn) {
   return out;
 }
 
-export const canDraw = g => g.phase === 'move' && !legal(g).length && g.bz.length > 0;
-export const mustPass = g => g.phase === 'move' && !legal(g).length && g.bz.length === 0;
+// Seçimlər (g.opt): keep – bazarda həmişə qalan daş sayı («Bazardan 2 daş» = 2), free – uyğun daş olsa da bazardan götürmək olar
+export const optOf = g => g.opt || { keep: 0, free: false };
+export const bazarLeft = g => Math.max(0, g.bz.length - optOf(g).keep); // götürülə bilən daşlar
+export const canDraw = g => g.phase === 'move' && bazarLeft(g) > 0 && (optOf(g).free || !legal(g).length);
+export const mustPass = g => g.phase === 'move' && !legal(g).length && bazarLeft(g) === 0;
+// otaq adından seçimlər: d101, d101b2, d101bs, d101b2bs
+export const optFromName = n => ({ keep: /b2/.test(n || '') ? 2 : 0, free: /bs/.test(n || '') });
+export const nameFromOpt = o => 'd101' + (o && o.keep ? 'b2' : '') + (o && o.free ? 'bs' : '');
 
 // ---------- yeni oyun (paylama) ----------
 function shuffle(rng) {
@@ -62,7 +69,7 @@ function shuffle(rng) {
 }
 
 // prev: əvvəlki vəziyyət (yoxdursa yeni matç). rng: 0..1
-export function newRound(prev, rng = Math.random) {
+export function newRound(prev, rng = Math.random, opt) {
   const newMatch = !prev || prev.mo;
   let hands, bz, redeals = 0;
   const rn = newMatch ? 1 : prev.rn + 1;
@@ -82,7 +89,8 @@ export function newRound(prev, rng = Math.random) {
     sc: newMatch ? [0, 0] : [...prev.sc], pend: newMatch ? [0, 0] : [...prev.pend],
     tries: newMatch ? [0, 0] : [...prev.tries], carry: newMatch ? 0 : prev.carry, passes: 0,
     winner: -1, res: '', wins: prev ? [...prev.wins] : [0, 0], mo: false,
-    seq: prev ? prev.seq + 1 : 0, last: { k: 'new', p: turn, r: redeals }
+    seq: prev ? prev.seq + 1 : 0, last: { k: 'new', p: turn, r: redeals },
+    opt: opt || (prev && prev.opt) || { keep: 0, free: false }
   };
   return g;
 }
@@ -103,10 +111,11 @@ export function play(g0, mv) {
   return g;
 }
 
-export function draw(g0) {
+export function draw(g0, idx = 0) {
   if (!canDraw(g0)) throw new Error('götürmək olmaz');
   const g = clone(g0), p = g.turn;
-  const id = g.bz.shift(); g.hands[p].push(id);
+  idx = Math.max(0, Math.min(idx | 0, bazarLeft(g0) - 1));
+  const [id] = g.bz.splice(idx, 1); g.hands[p].push(id);
   g.seq++; g.last = { k: 'draw', p, id };
   return g;
 }
@@ -147,6 +156,14 @@ export function endRound(g, kind, w) {
     g.mo = true;
     g.wins[w] += g.sc[1 - w] === 0 ? 2 : 1; // quru məğlubiyyət iki qələbə sayılır
   }
+  return g;
+}
+
+// Onlayn oyundan çıxan məğlub sayılır, rəqib matçı udur
+export function forfeit(g0, p) {
+  const g = clone(g0);
+  g.phase = 'over'; g.winner = 1 - p; g.mo = true; g.res = 'qQ0';
+  g.wins[1 - p] += 1; g.seq++; g.last = { k: 'quit', p };
   return g;
 }
 

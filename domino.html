@@ -3,35 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#1b130c">
+<meta name="theme-color" content="#0e2a1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Domino 101 – Masa oyunları</title>
 <meta property="og:title" content="Masa oyunları – Domino 101">
 <meta property="og:description" content="Gəl birlikdə domino oynayaq!">
-<link rel="preload" href="assets/domino_masa.jpg" as="image">
 <link rel="preload" href="assets/domino_das.webp" as="image">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/domino.css">
 </head>
-<body>
+<body class="dbody">
 
-<!-- REJİM SEÇİMİ -->
-<section id="mode" class="screen menu-bg active">
-  <div class="panel">
-    <div class="dlogo"><span class="dt big" id="logoTile"></span></div>
-    <h2>Domino 101</h2>
-    <p class="sub">101 xala qədər · 2 nəfər</p>
-    <button class="btn gold" id="btnCpu">Kompüterə qarşı</button>
+<!-- OYUN TAP -->
+<section id="setup" class="screen dsetup active">
+  <header class="shead">
+    <a class="back" href="home.html" aria-label="Ana ekran">‹</a>
+    <h1>Oyun tap</h1>
+    <button class="namechip" id="nameBtn"></button>
+  </header>
+  <div class="slbl">Oyun</div>
+  <div class="seg" id="segGame">
+    <button class="on" data-v="101">101</button>
+    <button data-soon="Domino Telefon">Telefon<i>tezliklə</i></button>
+  </div>
+  <div class="slbl">Oyunçular</div>
+  <div class="seg" id="segPl">
+    <button class="on" data-v="2">2 nəfər</button>
+    <button data-soon="3 nəfərlik oyun">3 nəfər<i>tezliklə</i></button>
+    <button data-soon="2×2 komanda oyunu">2×2<i>tezliklə</i></button>
+  </div>
+  <div class="slbl">Qaydalar</div>
+  <div class="rules">
+    <label class="opt"><span><b>Bazardan 2 daş</b><small>Son 2 daş həmişə bazarda qalır, onları götürmək olmaz</small></span>
+      <input type="checkbox" id="optKeep"><i class="sw"></i></label>
+    <label class="opt"><span><b>Bazar sərbəst</b><small>Uyğun daşın olsa da bazardan götürmək olar</small></span>
+      <input type="checkbox" id="optFree"><i class="sw"></i></label>
+  </div>
+  <button class="linkbtn" id="btnRules">101-in bütün qaydaları ›</button>
+  <div class="sgo">
+    <button class="btn gold" id="btnCpu">Kompüterə qarşı oyna</button>
     <button class="btn green" id="btnOnline">Dostla onlayn oyna</button>
-    <button class="btn plain" id="btnRules">Qaydalar</button>
-    <button class="btn plain" id="nameBtn"></button>
-    <a class="btn plain" href="home.html">← Ana ekran</a>
   </div>
 </section>
 
 <!-- ONLAYN OTAQ: GÖZLƏMƏ -->
-<section id="room" class="screen menu-bg">
+<section id="room" class="screen dsetup">
   <div class="panel">
     <h2>Onlayn otaq</h2>
     <div class="code" id="roomCode">······</div>
@@ -47,33 +64,45 @@
   </div>
 </section>
 
-<!-- OYUN: masa bütün ekranı tutur -->
+<!-- OYUN -->
 <section id="game" class="screen dgame">
-  <div class="dtop">
-    <button class="icon" id="btnExit" aria-label="Çıx">←</button>
-    <div class="pbox opp" id="pOpp">
-      <div class="pi"><div class="pn"><span class="dot"></span><b class="nm"></b></div><small class="pend"></small></div>
-      <b class="pts">0</b>
+  <div class="gtop">
+    <button class="xbtn" id="btnExit" aria-label="Masadan çıx">✕</button>
+    <div class="scpill">
+      <span class="who">Sən</span><b id="scMe">0</b><i></i><b id="scOp">0</b><span class="who">Rəqib</span>
     </div>
-    <div class="mbox"><small>101-ə qədər</small><b id="wins">0 : 0</b><small id="roundNo"></small></div>
-    <button class="bazar" id="bazar" aria-label="Bazar"><span class="dt mini back"></span><span class="dt mini back"></span><b id="bzN">14</b><small>bazar</small></button>
+    <div class="rnd" id="rnd">Raund 1</div>
+    <button class="bzbtn" id="bazar" aria-label="Bazar"><span class="dt back"></span><b id="bzN">14</b></button>
   </div>
-  <div class="opphand" id="oppHand"></div>
-  <div class="table" id="table"><div class="chain" id="chain"></div></div>
-  <div class="dbottom">
-    <div class="msg" id="msg"></div>
-    <div class="dact">
-      <button class="btn gold" id="btnDraw" hidden>Bazardan götür</button>
-      <button class="btn green" id="btnPass" hidden>Keç</button>
-    </div>
-    <div class="hand" id="hand"></div>
-    <div class="pbox me" id="pMe">
-      <div class="pi"><div class="pn"><span class="dot"></span><b class="nm"></b></div><small class="pend"></small></div>
-      <b class="pts">0</b>
-    </div>
+  <div class="pendline" id="pendLine"></div>
+  <div class="opp">
+    <div class="ava" id="ava"><span id="avaL">R</span><i class="ring"></i><span class="odot" id="oDot"></span></div>
+    <div class="oname" id="oName">Rəqib</div>
+    <div class="ocnt" id="oCnt">7</div>
+    <div class="bub opp" id="oppBub"></div>
+  </div>
+  <div class="table" id="table"><div class="chain" id="chain"></div><div class="fx" id="fx"></div></div>
+  <div class="bub me" id="myBub"></div>
+  <div class="tbar">
+    <div class="turn" id="turn"><i class="tdot"></i><span id="turnTxt"></span><b id="timer"></b><div class="tprog" id="tprog"></div></div>
+    <button class="chatbtn" id="btnChat" aria-label="Söhbət">💬</button>
+  </div>
+  <div class="hand" id="hand"></div>
+
+  <div class="sheet bzp" id="bzPanel">
+    <div class="sh"><b>Bazardan bir daş seç</b><small id="bzCnt"></small><button class="shx" id="bzClose" aria-label="Bağla">✕</button></div>
+    <div class="bzgrid" id="bzGrid"></div>
+    <div class="shn" id="bzNote"></div>
+  </div>
+  <div class="sheet chat" id="chatPanel">
+    <div class="sh"><b>Söhbət</b><button class="shx" id="chatClose" aria-label="Bağla">✕</button></div>
+    <div class="emo" id="emoGrid"></div>
+    <div class="qp" id="qpGrid"></div>
+    <form class="cin" id="chatForm"><input id="chatIn" maxlength="40" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn gold">Göndər</button></form>
   </div>
 </section>
 
+<div id="fly" class="flylayer"></div>
 <div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
 <div id="toast" class="toast"></div>
 

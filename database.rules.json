@@ -42,6 +42,15 @@
           "sc": { ".validate": "newData.isString() && newData.val().length <= 12" },
           "$other": { ".validate": false }
         },
+        "c": {
+          "$i": {
+            ".write": "($i === '0' || $i === '1') && data.parent().parent().child('p').child($i).exists()",
+            ".validate": "newData.hasChildren(['m', 't'])",
+            "m": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
         "$other": { ".validate": false }
       }
     }

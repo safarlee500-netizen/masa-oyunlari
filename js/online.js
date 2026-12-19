@@ -71,7 +71,7 @@ export class Room {
     const snap = await D.get(D.ref(db, 'rooms/' + code));
     if (!snap.exists()) return { error: 'yoxdur' };
     const v = snap.val(), p = v.p || {};
-    if (game && v.g && v.g !== game) return { error: 'oyun', game: v.g };
+    if (game && v.g && !String(v.g).startsWith(game)) return { error: 'oyun', game: v.g };
     let me;
     if (p[0] && p[0].u === uid) me = 0;
     else if (!p[1] || p[1].u === uid) me = 1;
@@ -99,6 +99,13 @@ export class Room {
     const { D, db } = fb;
     try { await D.set(D.ref(db, `rooms/${this.code}/s`), (this.packer || pack)(g)); return true; }
     catch (e) { console.warn('yazılmadı', e); return false; }
+  }
+
+  // söhbət: hər oyunçunun son mesajı rooms/{kod}/c/{0|1}
+  async chat(m) {
+    const { D, db } = fb;
+    try { await D.set(D.ref(db, `rooms/${this.code}/c/${this.me}`), { m: String(m).slice(0, 40), t: Date.now() }); return true; }
+    catch (e) { console.warn('söhbət yazılmadı', e); return false; }
   }
 
   leave() {
