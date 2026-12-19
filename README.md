@@ -1,7 +1,7 @@
 # Masa oyunları
 
 Azərbaycan masa oyunları bir tətbiqdə: Nərd, Tavla, Domino 101, Domino Telefon, Durak, Okey, 101 Okey.
-İndi **Nərd** (Azərbaycan nərdi, uzun) işləyir: kompüterə qarşı və dostla onlayn (otaq linki ilə). Qalanları «Tezliklə».
+İndi **Nərd** (Azərbaycan nərdi, uzun) və **Domino 101** işləyir: kompüterə qarşı və dostla onlayn (otaq linki ilə). Qalanları «Tezliklə».
 
 Tətbiq telefonda brauzerdə linklə açılır, hesab tələb olunmur.
 
@@ -24,7 +24,10 @@ Bundan sonra «Dostla onlayn oyna» düyməsi otaq yaradır, linki WhatsApp-da d
 - `index.html`, `css/style.css` – ekranlar
 - `js/nerd-engine.js` – nərd qaydaları və kompüter rəqib
 - `js/app.js` – menyu, oyun ekranı, idarəetmə
-- `js/online.js` – onlayn otaqlar (Firebase Realtime Database)
+- `domino.html`, `css/domino.css`, `js/domino.js` – Domino 101 ekranı
+- `js/domino-engine.js` – Domino 101 qaydaları və kompüter rəqib
+- `js/domino-layout.js` – masadakı daşların ilan kimi düzülüşü
+- `js/online.js` – onlayn otaqlar (Firebase Realtime Database), Nərd və Domino eyni `rooms/` yolunu işlədir
 - `firebase-config.js` – Firebase məlumatları (sən doldurursan)
 - `database.rules.json` – bazanın təhlükəsizlik qaydaları (yalnız `rooms/` otaqları)
 - `assets/` – təsdiqlənmiş şəkillər (daş və zərlərin boz fonu şəffaf edilib)

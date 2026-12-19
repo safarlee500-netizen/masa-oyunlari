@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b130c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Domino 101 – Masa oyunları</title>
+<meta property="og:title" content="Masa oyunları – Domino 101">
+<meta property="og:description" content="Gəl birlikdə domino oynayaq!">
+<link rel="preload" href="assets/domino_masa.jpg" as="image">
+<link rel="preload" href="assets/domino_das.webp" as="image">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/domino.css">
+</head>
+<body>
+
+<!-- REJİM SEÇİMİ -->
+<section id="mode" class="screen menu-bg active">
+  <div class="panel">
+    <div class="dlogo"><span class="dt big" id="logoTile"></span></div>
+    <h2>Domino 101</h2>
+    <p class="sub">101 xala qədər · 2 nəfər</p>
+    <button class="btn gold" id="btnCpu">Kompüterə qarşı</button>
+    <button class="btn green" id="btnOnline">Dostla onlayn oyna</button>
+    <button class="btn plain" id="btnRules">Qaydalar</button>
+    <button class="btn plain" id="nameBtn"></button>
+    <a class="btn plain" href="home.html">← Ana ekran</a>
+  </div>
+</section>
+
+<!-- ONLAYN OTAQ: GÖZLƏMƏ -->
+<section id="room" class="screen menu-bg">
+  <div class="panel">
+    <h2>Onlayn otaq</h2>
+    <div class="code" id="roomCode">······</div>
+    <p class="sub" id="roomInfo">Dostun bu linki açsın:</p>
+    <div class="link" id="roomLink"></div>
+    <div id="shareBox">
+      <button class="btn green" id="btnWa">WhatsApp-da göndər</button>
+      <button class="btn plain" id="btnShare">Başqa yolla paylaş</button>
+      <button class="btn plain" id="btnCopy">Linki kopyala</button>
+    </div>
+    <p class="wait" id="roomStatus"><span class="spin"></span> Dostun qoşulması gözlənilir…</p>
+    <button class="btn plain" id="btnRoomBack">← Ləğv et</button>
+  </div>
+</section>
+
+<!-- OYUN: masa bütün ekranı tutur -->
+<section id="game" class="screen dgame">
+  <div class="dtop">
+    <button class="icon" id="btnExit" aria-label="Çıx">←</button>
+    <div class="pbox opp" id="pOpp">
+      <div class="pi"><div class="pn"><span class="dot"></span><b class="nm"></b></div><small class="pend"></small></div>
+      <b class="pts">0</b>
+    </div>
+    <div class="mbox"><small>101-ə qədər</small><b id="wins">0 : 0</b><small id="roundNo"></small></div>
+    <button class="bazar" id="bazar" aria-label="Bazar"><span class="dt mini back"></span><span class="dt mini back"></span><b id="bzN">14</b><small>bazar</small></button>
+  </div>
+  <div class="opphand" id="oppHand"></div>
+  <div class="table" id="table"><div class="chain" id="chain"></div></div>
+  <div class="dbottom">
+    <div class="msg" id="msg"></div>
+    <div class="dact">
+      <button class="btn gold" id="btnDraw" hidden>Bazardan götür</button>
+      <button class="btn green" id="btnPass" hidden>Keç</button>
+    </div>
+    <div class="hand" id="hand"></div>
+    <div class="pbox me" id="pMe">
+      <div class="pi"><div class="pn"><span class="dot"></span><b class="nm"></b></div><small class="pend"></small></div>
+      <b class="pts">0</b>
+    </div>
+  </div>
+</section>
+
+<div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
+<div id="toast" class="toast"></div>
+
+<script type="module" src="js/domino.js"></script>
+</body>
+</html>

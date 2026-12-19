@@ -66,11 +66,12 @@ export class Room {
     throw new Error('otaq yaradılmadı');
   }
 
-  static async join(code, uid, name) {
+  static async join(code, uid, name, game) {
     const { D, db } = await init();
     const snap = await D.get(D.ref(db, 'rooms/' + code));
     if (!snap.exists()) return { error: 'yoxdur' };
     const v = snap.val(), p = v.p || {};
+    if (game && v.g && v.g !== game) return { error: 'oyun', game: v.g };
     let me;
     if (p[0] && p[0].u === uid) me = 0;
     else if (!p[1] || p[1].u === uid) me = 1;
@@ -96,7 +97,7 @@ export class Room {
 
   async push(g) {
     const { D, db } = fb;
-    try { await D.set(D.ref(db, `rooms/${this.code}/s`), pack(g)); return true; }
+    try { await D.set(D.ref(db, `rooms/${this.code}/s`), (this.packer || pack)(g)); return true; }
     catch (e) { console.warn('yazılmadı', e); return false; }
   }
 

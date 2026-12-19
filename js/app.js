@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const GAMES = [
   { id: 'nerd', name: 'Nərd', sub: 'Azərbaycan nərdi (uzun)', ok: true, big: true },
   { id: 'tavla', name: 'Tavla', sub: 'Türk nərdi (qısa)' },
-  { id: 'd101', name: 'Domino 101', sub: '2–4 oyunçu' },
+  { id: 'd101', name: 'Domino 101', sub: 'Kompüterə və dosta qarşı', ok: true, href: 'domino.html' },
   { id: 'dtel', name: 'Domino Telefon', sub: '365 xala qədər' },
   { id: 'durak', name: 'Durak', sub: 'Kart oyunu' },
   { id: 'okey', name: 'Okey', sub: 'Daşlı oyun' },
@@ -67,7 +67,8 @@ function buildMenu() {
   $('#games').onclick = e => {
     const b = e.target.closest('.game'); if (!b) return;
     const g = GAMES.find(x => x.id === b.dataset.g);
-    if (g.ok) show('mode'); else toast(`${g.name} tezliklə gəlir`);
+    if (g.href) location.href = g.href;
+    else if (g.ok) show('mode'); else toast(`${g.name} tezliklə gəlir`);
   };
   $('#nameBtn').onclick = () => askName('Adını dəyiş');
   renderName();
@@ -444,7 +445,8 @@ async function joinOnline(code) {
   show('room'); $('#roomCode').textContent = code; $('#shareBox').hidden = true; $('#roomLink').hidden = true;
   $('#roomInfo').textContent = 'Otağa qoşulur…'; $('#roomStatus').innerHTML = '<span class="spin"></span> Bir az gözlə…';
   try {
-    const res = await Net.Room.join(code, store.uid, name);
+    const res = await Net.Room.join(code, store.uid, name, 'nerd');
+    if (res.error === 'oyun' && res.game === 'd101') { location.replace('domino.html' + location.search); return; }
     if (res.error) {
       show('menu'); setUrlCode(null);
       return toast(res.error === 'dolu' ? 'Bu otaq artıq doludur.' : 'Belə otaq tapılmadı.');
